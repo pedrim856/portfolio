@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description"
+    content="Protótipo de hackathon para chamados de manutenção urbana. Sem vínculo com a Prefeitura." />
+  <meta name="theme-color" content="#0C326F" />
+  <title>Inova Poços | Protótipo de hackathon</title>
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="app.css" />
+</head>
+
+<body>
+  <div id="app-login" class="app-module login-module">
+    <div class="login-deco" aria-hidden="true"></div>
+    <div class="login-shell">
+      <div class="login-card">
+        <div class="login-brand-centered">
+          <div class="login-logo" title="Marca do protótipo Inova Poços">
+            <img src="marca.svg" alt="Marca do protótipo Inova Poços" />
+          </div>
+          <span class="login-city">Protótipo de hackathon</span>
+          <h1 class="login-title">Inova Poços</h1>
+          <p class="login-tagline">Solicite serviços e acompanhe os protocolos da cidade.</p>
+        </div>
+
+        <div class="login-form-panel">
+<button type="button" class="admin-demo-entry" data-demo-role="cidadao"><i data-lucide="smartphone" class="icon-sm"></i><span><strong>Entrar como cidadão</strong><small>Abrir chamado, acompanhar e conversar com a assistente</small></span><i data-lucide="arrow-right" class="icon-sm"></i></button>
+          <button type="button" class="admin-demo-entry" data-demo-role="admin"><i data-lucide="shield-check" class="icon-sm"></i><span><strong>Entrar como gestão</strong><small>Painel, quadro de chamados, mapa e equipes</small></span><i data-lucide="arrow-right" class="icon-sm"></i></button>
+          <p class="demo-note">Protótipo de hackathon, sem vínculo com a Prefeitura. Todos os dados são fictícios e nenhum cadastro é pedido.</p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="session-chip" class="session-chip hidden">
+    <span class="chip-avatar" id="chip-avatar">?</span>
+    <div class="chip-info">
+      <span class="chip-name" id="chip-name">—</span>
+      <span class="chip-role" id="chip-role">—</span>
+    </div>
+    <span class="chip-clock" id="chip-clock">30:00</span>
+    <button id="btn-logout" class="chip-logout" title="Encerrar sessão"><i data-lucide="log-out"
+        class="icon-sm"></i></button>
+  </div>
+  <div id="auth-overlay" class="auth-overlay hidden"></div>
+  <div id="auth-modal" class="auth-modal hidden" role="dialog" aria-modal="true"></div>
+  <div id="auth-toast" class="auth-toast hidden"></div>
+  <nav id="role-switcher" class="role-switcher" aria-label="Alternador de Módulos">
+    <button class="role-btn active" data-role="cidadao" id="btn-role-cidadao">
+      <i data-lucide="smartphone" class="role-icon"></i>
+      <span>App Cidadão</span>
+    </button>
+    <button class="role-btn" data-role="whatsapp" id="btn-role-whatsapp">
+      <i data-lucide="message-circle" class="role-icon"></i>
+      <span>Canal WhatsApp</span>
+    </button>
+    <button class="role-btn" data-role="prefeitura" id="btn-role-prefeitura">
+      <i data-lucide="landmark" class="role-icon"></i>
+      <span>Gestão Municipal</span>
+    </button>
+  </nav>
+  <div id="app-cidadao" class="app-module active">
+    <section id="screen-home" class="screen active">
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand">
+            <div class="brand-logo" title="Marca do protótipo Inova Poços">
+              <img src="marca.svg" alt="Marca do protótipo Inova Poços" />
+            </div>
+            <div class="brand-text">
+              <h1 class="brand-name">Inova Poços</h1>
+              <span class="brand-city">Protótipo de hackathon</span>
+            </div>
+          </div>
+          <button class="notification-btn" id="btn-notifications" aria-label="Notificações do cidadão">
+            <i data-lucide="bell" class="icon-md"></i>
+            <span class="notif-badge">3</span>
+          </button>
+        </div>
+        <aside class="notifications-panel hidden" id="notifications-panel" aria-label="Notificações">
+          <div class="notifications-panel-head">
+            <div><strong>Notificações</strong><span>Atualizações dos seus atendimentos</span></div>
+            <button id="btn-read-notifications" class="notifications-read-btn">Marcar como lidas</button>
+          </div>
+          <div class="notifications-list" id="notifications-list">
+            <button class="notification-item unread" data-notification-action="tracking">
+              <span class="notification-icon notification-icon-blue"><i data-lucide="clock" class="icon-sm"></i></span>
+              <span><strong>Seu chamado está em andamento</strong><small>O protocolo #PC-4829 foi encaminhado ao DMAE.</small><time>Há 18 minutos</time></span>
+              <i data-lucide="arrow-right" class="icon-xs notification-arrow"></i>
+            </button>
+            <button class="notification-item unread" data-notification-action="home">
+              <span class="notification-icon notification-icon-green"><i data-lucide="check-circle-2" class="icon-sm"></i></span>
+              <span><strong>Problema resolvido</strong><small>O poste da Praça Pedro Sanches foi reparado.</small><time>Ontem, 16:40</time></span>
+              <i data-lucide="arrow-right" class="icon-xs notification-arrow"></i>
+            </button>
+            <button class="notification-item" data-notification-action="home">
+              <span class="notification-icon notification-icon-yellow"><i data-lucide="message-circle" class="icon-sm"></i></span>
+              <span><strong>Nova atualização da prefeitura</strong><small>Acompanhe as ações de zeladoria no seu bairro.</small><time>18/09, 09:10</time></span>
+              <i data-lucide="arrow-right" class="icon-xs notification-arrow"></i>
+            </button>
+          </div>
+          <p class="notifications-empty hidden" id="notifications-empty">Você está em dia. Não há novas notificações.</p>
+        </aside>
+        <div class="greeting">
+          <span class="gov-tag">Atendimento ao Cidadão</span>
+          <h2>Serviços e Demandas Urbanas</h2>
+          <p>Abertura de chamados, manutenção da cidade e acompanhamento direto com os órgãos públicos.</p>
+        </div>
+      </header>
+
+      <main class="home-content">
+        <button class="btn-primary-large" id="btn-novo-chamado">
+          <div class="btn-icon-wrapper">
+            <i data-lucide="plus" class="icon-lg"></i>
+          </div>
+          <div class="btn-text-content">
+            <span class="btn-label">Registrar Novo Chamado</span>
+            <span class="btn-sublabel">Reporte buracos, iluminação, água e limpeza pública</span>
+          </div>
+        </button>
+
+        <div class="home-grid">
+          <button class="btn-secondary-card" id="btn-meus-chamados">
+            <div class="card-icon-box icon-box-blue">
+              <i data-lucide="clipboard-list" class="icon-md"></i>
+            </div>
+            <span class="card-label">Meus Protocolos</span>
+            <span class="card-sublabel">Histórico e respostas</span>
+          </button>
+          <button class="btn-secondary-card" id="btn-mapa-cidade">
+            <div class="card-icon-box icon-box-green">
+              <i data-lucide="map" class="icon-md"></i>
+            </div>
+            <span class="card-label">Mapa da Cidade</span>
+            <span class="card-sublabel">Ocorrências nos bairros</span>
+          </button>
+        </div>
+        <section class="stats-bar" aria-label="Indicadores de Eficiência Municipal">
+          <div class="stat-item">
+            <span class="stat-number" id="stat-resolvidos">847</span>
+            <span class="stat-label">Demandas Concluídas</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number" id="stat-andamento">63</span>
+            <span class="stat-label">Equipes em Campo</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-number" id="stat-tempo">48h</span>
+            <span class="stat-label">Prazo Médio Resposta</span>
+          </div>
+        </section>
+        <section class="recent-section">
+          <h3 class="section-title">Últimas Ações dos Órgãos Municipais</h3>
+          <div class="recent-list" id="recent-list">
+          </div>
+        </section>
+      </main>
+
+      <footer class="accessibility-bar" id="accessibility-bar">
+        <button class="accessibility-toggle" id="btn-modo-facil">
+          <div class="a11y-icon-box">
+            <i data-lucide="type" class="icon-sm"></i>
+          </div>
+          <div class="a11y-text">
+            <span class="a11y-label">Modo Fácil (Letras Grandes para Idosos)</span>
+            <span class="a11y-desc">Aumenta o tamanho dos textos e botões para facilitar o uso</span>
+          </div>
+          <div class="toggle-switch" id="toggle-facil">
+            <div class="toggle-thumb"></div>
+          </div>
+        </button>
+      </footer>
+      <nav class="bottom-nav" id="bottom-nav">
+        <button class="nav-item active" data-screen="screen-home" id="nav-inicio">
+          <i data-lucide="home" class="nav-icon"></i>
+          <span class="nav-label">Início</span>
+        </button>
+        <button class="nav-item" data-screen="screen-meus-chamados" id="nav-chamados">
+          <i data-lucide="clipboard-list" class="nav-icon"></i>
+          <span class="nav-label">Protocolos</span>
+        </button>
+        <button class="nav-item nav-item-center" id="nav-novo" aria-label="Criar novo chamado">
+          <i data-lucide="plus" class="nav-icon-big"></i>
+        </button>
+        <button class="nav-item" data-screen="screen-mapa" id="nav-mapa">
+          <i data-lucide="map" class="nav-icon"></i>
+          <span class="nav-label">Mapa</span>
+        </button>
+        <button class="nav-item" data-screen="screen-perfil" id="nav-perfil">
+          <i data-lucide="user" class="nav-icon"></i>
+          <span class="nav-label">Cidadão</span>
+        </button>
+      </nav>
+    </section>
+
+    <div class="channel-choice-overlay hidden" id="channel-choice-overlay"></div>
+    <section class="channel-choice-modal hidden" id="channel-choice-modal" role="dialog" aria-modal="true" aria-labelledby="channel-choice-title">
+      <button class="channel-choice-close" id="channel-choice-close" aria-label="Fechar escolha de canal">
+        <i data-lucide="x" class="icon-sm"></i>
+      </button>
+      <span class="channel-choice-kicker">Novo atendimento</span>
+      <h2 id="channel-choice-title">Você quer abrir um chamado?</h2>
+      <p>Escolha o canal que combina melhor com o seu jeito de pedir ajuda.</p>
+      <div class="channel-choice-actions">
+        <button class="channel-choice-btn channel-choice-app" id="channel-choice-app">
+          <span class="channel-choice-icon"><i data-lucide="smartphone" class="icon-md"></i></span>
+          <span><strong>Continuar pelo app</strong><small>Preencha o formulário passo a passo</small></span>
+          <i data-lucide="arrow-right" class="icon-sm"></i>
+        </button>
+        <button class="channel-choice-btn channel-choice-wa" id="channel-choice-whatsapp">
+          <span class="channel-choice-icon"><i data-lucide="message-circle" class="icon-md"></i></span>
+          <span><strong>Falar com a Ana no WhatsApp</strong><small>Envie texto, áudio, foto e localização</small></span>
+          <i data-lucide="arrow-right" class="icon-sm"></i>
+        </button>
+      </div>
+      <p class="channel-choice-note"><i data-lucide="shield-check" class="icon-xs"></i> Os dois canais geram o mesmo protocolo.</p>
+    </section>
+    <section id="screen-step1" class="screen">
+      <header class="wizard-header">
+        <button class="back-btn" id="btn-back-step1" aria-label="Voltar à tela inicial">
+          <i data-lucide="arrow-left" class="icon-md"></i>
+        </button>
+        <div>
+          <span class="step-counter">Etapa 1 de 3</span>
+          <h2 class="wizard-title">Selecione o Serviço Desejado</h2>
+        </div>
+        <div class="step-indicator">
+          <span class="step-dot active">1</span>
+          <span class="step-dot">2</span>
+          <span class="step-dot">3</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 33%"></div>
+        </div>
+      </header>
+      <main class="wizard-content">
+        <p class="wizard-instruction">Toque na opção referente ao reparo ou manutenção necessária na sua via pública:
+        </p>
+        <div class="category-grid" id="category-grid">
+          <button class="category-card" data-category="agua" data-orgao="DMAE">
+            <div class="cat-icon-wrap cat-agua">
+              <i data-lucide="droplets" class="icon-lg"></i>
+            </div>
+            <span class="cat-label">Água e Esgoto</span>
+            <span class="cat-org">DMAE Poços de Caldas</span>
+          </button>
+          <button class="category-card" data-category="iluminacao" data-orgao="DME">
+            <div class="cat-icon-wrap cat-iluminacao">
+              <i data-lucide="lightbulb" class="icon-lg"></i>
+            </div>
+            <span class="cat-label">Iluminação Pública</span>
+            <span class="cat-org">DME Distribuição</span>
+          </button>
+          <button class="category-card" data-category="asfalto" data-orgao="Sec. de Obras">
+            <div class="cat-icon-wrap cat-asfalto">
+              <i data-lucide="cone" class="icon-lg"></i>
+            </div>
+            <span class="cat-label">Pavimentação e Vias</span>
+            <span class="cat-org">Secretaria de Obras</span>
+          </button>
+          <button class="category-card" data-category="limpeza" data-orgao="Serviços Públicos">
+            <div class="cat-icon-wrap cat-limpeza">
+              <i data-lucide="trees" class="icon-lg"></i>
+            </div>
+            <span class="cat-label">Limpeza e Praças</span>
+            <span class="cat-org">Serviços Públicos</span>
+          </button>
+          <button class="category-card" data-category="transito" data-orgao="Demutran">
+            <div class="cat-icon-wrap cat-transito">
+              <i data-lucide="octagon-alert" class="icon-lg"></i>
+            </div>
+            <span class="cat-label">Trânsito e Sinalização</span>
+            <span class="cat-org">Demutran</span>
+          </button>
+          <button class="category-card" data-category="saude" data-orgao="Sec. de Saúde">
+            <div class="cat-icon-wrap cat-saude">
+              <i data-lucide="bug" class="icon-lg"></i>
+            </div>
+            <span class="cat-label">Zoonoses e Dengue</span>
+            <span class="cat-org">Vigilância em Saúde</span>
+          </button>
+        </div>
+      </main>
+    </section>
+    <section id="screen-step2" class="screen">
+      <header class="wizard-header">
+        <button class="back-btn" id="btn-back-step2" aria-label="Voltar">
+          <i data-lucide="arrow-left" class="icon-md"></i>
+        </button>
+        <div>
+          <span class="step-counter">Etapa 2 de 3</span>
+          <h2 class="wizard-title">Localização e Evidências</h2>
+        </div>
+        <div class="step-indicator">
+          <span class="step-dot completed"><i data-lucide="check" class="icon-xs"></i></span>
+          <span class="step-dot active">2</span>
+          <span class="step-dot">3</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 66%"></div>
+        </div>
+      </header>
+      <main class="wizard-content">
+        <div class="media-section">
+          <label class="media-label">
+            <i data-lucide="camera" class="icon-sm"></i>
+            <span>Fotografia do Local (Opcional, mas recomendado)</span>
+          </label>
+          <div class="photo-capture" id="photo-capture">
+            <div class="photo-placeholder" id="photo-placeholder">
+              <div class="photo-icon-circle">
+                <i data-lucide="camera" class="icon-lg"></i>
+              </div>
+              <span class="photo-text">Toque aqui para anexar ou tirar foto do problema</span>
+              <span class="photo-subtext">Ajuda as equipes a levarem as ferramentas corretas</span>
+            </div>
+            <img id="photo-preview" class="photo-preview hidden" alt="Foto da ocorrência" />
+            <input type="file" id="photo-input" accept="image/*" capture="environment" class="hidden-input" />
+          </div>
+        </div>
+        <div class="media-section">
+          <label class="media-label">
+            <i data-lucide="map-pin" class="icon-sm"></i>
+            <span>Endereço da Ocorrência</span>
+          </label>
+          <div class="location-card" id="location-card">
+            <div class="location-map-placeholder">
+              <div class="pin-badge">
+                <i data-lucide="map-pin" class="icon-md"></i>
+              </div>
+            </div>
+            <div class="location-info">
+              <span class="location-address" id="location-address">Localizando via GPS municipal...</span>
+              <button class="location-adjust" id="btn-adjust-location">Corrigir endereço</button>
+            </div>
+          </div>
+          <input type="text" id="manual-address" class="input-field hidden"
+            placeholder="Digite a rua, número ou ponto de referência..." />
+        </div>
+        <div class="media-section">
+          <label class="media-label">
+            <i data-lucide="mic" class="icon-sm"></i>
+            <span>Descrição do Fato (Grave áudio ou digite)</span>
+          </label>
+          <div class="audio-section">
+            <button class="audio-btn" id="btn-audio">
+              <i data-lucide="mic" class="icon-md"></i>
+              <span class="audio-text">Pressione para gravar mensagem de voz</span>
+            </button>
+            <div class="audio-status hidden" id="audio-status">
+              <div class="rec-dot"></div>
+              <span>Gravando áudio explicativo... Solte para finalizar</span>
+            </div>
+            <div class="audio-recorded hidden" id="audio-recorded">
+              <div class="audio-done-info">
+                <i data-lucide="check-circle-2" class="icon-md text-green"></i>
+                <span>Áudio anexado com sucesso (0:05)</span>
+              </div>
+              <button class="audio-remove" id="btn-remove-audio" title="Remover gravação">
+                <i data-lucide="x" class="icon-xs"></i>
+              </button>
+            </div>
+          </div>
+          <div class="text-divider"><span>ou descreva em texto simples</span></div>
+          <textarea id="description-text" class="input-field textarea-field" rows="3"
+            placeholder="Exemplo: Cano estourado em frente ao comércio, água escorrendo na calçada..."></textarea>
+        </div>
+
+        <button class="btn-primary-large btn-next" id="btn-next-step2">
+          <span class="btn-label">Avançar para Identificação</span>
+          <i data-lucide="arrow-right" class="icon-md"></i>
+        </button>
+      </main>
+    </section>
+    <section id="screen-step3" class="screen">
+      <header class="wizard-header">
+        <button class="back-btn" id="btn-back-step3" aria-label="Voltar">
+          <i data-lucide="arrow-left" class="icon-md"></i>
+        </button>
+        <div>
+          <span class="step-counter">Etapa 3 de 3</span>
+          <h2 class="wizard-title">Identificação do Solicitante</h2>
+        </div>
+        <div class="step-indicator">
+          <span class="step-dot completed"><i data-lucide="check" class="icon-xs"></i></span>
+          <span class="step-dot completed"><i data-lucide="check" class="icon-xs"></i></span>
+          <span class="step-dot active">3</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width: 100%"></div>
+        </div>
+      </header>
+      <main class="wizard-content">
+        <p class="wizard-instruction">Use dados inventados. Nesta demonstração nada é enviado nem salvo.</p>
+        <div class="form-group">
+          <label class="form-label" for="input-nome">Nome Completo do Solicitante</label>
+          <input type="text" id="input-nome" class="input-field" value="Maria Exemplo" autocomplete="off" placeholder="Ex: Maria das Graças Silva" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="input-celular">Telefone Celular com DDD (WhatsApp)</label>
+          <input type="tel" id="input-celular" class="input-field" value="(00) 00000-0000" placeholder="(00) 00000-0000" autocomplete="off" />
+        </div>
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="check-whatsapp" checked />
+            <span class="checkbox-custom"></span>
+            <span>Desejo receber comprovante e fotos da resolução no WhatsApp</span>
+          </label>
+        </div>
+
+        <div class="summary-card" id="summary-card">
+          <h4>Resumo da Solicitação Municipal</h4>
+          <div class="summary-row"><span class="summary-key">Serviço:</span> <span id="summary-category">—</span></div>
+          <div class="summary-row"><span class="summary-key">Endereço:</span> <span id="summary-location">—</span></div>
+          <div class="summary-row"><span class="summary-key">Órgão Competente:</span> <span id="summary-orgao">—</span>
+          </div>
+        </div>
+
+        <button class="btn-primary-large btn-enviar" id="btn-enviar">
+          <i data-lucide="send" class="icon-md"></i>
+          <span class="btn-label">Confirmar e Enviar Chamado</span>
+        </button>
+      </main>
+    </section>
+    <section id="screen-confirm" class="screen">
+      <main class="confirm-content">
+        <div class="confirm-animation">
+          <div class="confirm-circle">
+            <i data-lucide="check" class="confirm-check-icon"></i>
+          </div>
+        </div>
+        <h2 class="confirm-title">Chamado Registrado com Sucesso!</h2>
+        <p class="confirm-subtitle">Sua solicitação foi registrada neste protótipo.
+        </p>
+
+        <div class="protocol-card">
+          <span class="protocol-label">Número do protocolo de teste</span>
+          <span class="protocol-number" id="protocol-number">#PC-0000</span>
+          <span class="protocol-copy-hint">Guarde este código para consultas</span>
+        </div>
+
+        <div class="confirm-info">
+          <div class="info-row">
+            <div class="info-icon-box"><i data-lucide="landmark" class="icon-sm"></i></div>
+            <span>Encaminhado diretamente para: <strong id="confirm-orgao">DMAE</strong></span>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-box"><i data-lucide="clock" class="icon-sm"></i></div>
+            <span>Previsão de vistoria no local: <strong>em até 48 horas</strong></span>
+          </div>
+          <div class="info-row">
+            <div class="info-icon-box"><i data-lucide="message-circle" class="icon-sm"></i></div>
+            <span>Atualizações e fotos enviadas no seu <strong>WhatsApp</strong></span>
+          </div>
+        </div>
+
+        <button class="btn-primary-large" id="btn-acompanhar">
+          <i data-lucide="clipboard-list" class="icon-md"></i>
+          <span class="btn-label">Acompanhar Andamento</span>
+        </button>
+        <button class="btn-outline" id="btn-voltar-home">
+          <span>Retornar à Página Inicial</span>
+        </button>
+      </main>
+    </section>
+    <section id="screen-meus-chamados" class="screen">
+      <header class="screen-header">
+        <button class="back-btn" id="btn-back-chamados" aria-label="Voltar ao início">
+          <i data-lucide="arrow-left" class="icon-md"></i>
+        </button>
+        <h2>Consulta de Protocolos</h2>
+      </header>
+      <main class="chamados-content">
+        <div class="chamados-filters">
+          <button class="filter-chip active" data-filter="todos">Todos</button>
+          <button class="filter-chip" data-filter="aberto">Em Aberto</button>
+          <button class="filter-chip" data-filter="resolvido">Concluídos</button>
+        </div>
+        <div class="chamados-list" id="chamados-list">
+        </div>
+      </main>
+    </section>
+    <section id="screen-tracking" class="screen">
+      <header class="screen-header">
+        <button class="back-btn" id="btn-back-tracking" aria-label="Voltar">
+          <i data-lucide="arrow-left" class="icon-md"></i>
+        </button>
+        <h2>Linha do Tempo da Demanda</h2>
+      </header>
+      <main class="tracking-content">
+        <div class="tracking-protocol">
+          <span class="tracking-proto-label">Identificador do Protocolo</span>
+          <span class="tracking-proto-number" id="tracking-proto">#PC-4829</span>
+        </div>
+        <div class="tracking-category" id="tracking-cat">
+          <i data-lucide="droplets" class="icon-md text-blue"></i>
+          <span class="tracking-cat-name">Água e Esgoto — DMAE Poços de Caldas</span>
+        </div>
+
+        <div class="timeline" id="timeline">
+          <div class="timeline-item completed">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-title">Solicitação Registrada no Sistema</span>
+              <span class="timeline-date">15/09 — 10:32</span>
+              <span class="timeline-desc">A demanda foi protocolada e direcionada ao setor competente.</span>
+            </div>
+          </div>
+          <div class="timeline-item completed">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-title">Triagem e Análise Técnica</span>
+              <span class="timeline-date">15/09 — 14:15</span>
+              <span class="timeline-desc">Ordem de serviço nº 2049 aberta pela central de operações.</span>
+            </div>
+          </div>
+          <div class="timeline-item active">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-title">Equipe Técnica em Rota</span>
+              <span class="timeline-date">Previsão: Hoje até 17h</span>
+              <span class="timeline-desc">Veículo de manutenção nº 14 em deslocamento para o logradouro.</span>
+            </div>
+          </div>
+          <div class="timeline-item pending">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <span class="timeline-title">Serviço Concluído e Vistoriado</span>
+              <span class="timeline-desc">Finalização do reparo com envio de foto de comprovação.</span>
+            </div>
+          </div>
+        </div>
+
+        <section class="before-after">
+          <h3 class="section-title">Comprovação Fotográfica</h3>
+          <div class="ba-grid">
+            <div class="ba-card">
+              <div class="ba-image ba-before">
+                <i data-lucide="camera" class="icon-lg text-muted"></i>
+              </div>
+              <span class="ba-label">Registro do Cidadão</span>
+            </div>
+            <div class="ba-card">
+              <div class="ba-image ba-after">
+                <i data-lucide="clock" class="icon-lg text-muted"></i>
+              </div>
+              <span class="ba-label">Aguardando Foto da Equipe</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+    <section id="screen-mapa" class="screen">
+      <header class="screen-header">
+        <button class="back-btn" id="btn-back-mapa" aria-label="Voltar">
+          <i data-lucide="arrow-left" class="icon-md"></i>
+        </button>
+        <h2>Mapeamento Municipal de Serviços</h2>
+      </header>
+      <main class="mapa-content">
+        <div class="mapa-placeholder" id="city-map">
+          <div class="mapa-overlay">
+            <div class="mapa-pins" id="mapa-pins">
+            </div>
+          </div>
+          <div class="mapa-legend">
+            <span class="legend-title">Concentração de Demandas por Região</span>
+            <div class="legend-items">
+              <span class="legend-item"><span class="dot dot-red"></span> Prioritária</span>
+              <span class="legend-item"><span class="dot dot-yellow"></span> Moderada</span>
+              <span class="legend-item"><span class="dot dot-green"></span> Regular</span>
+            </div>
+          </div>
+        </div>
+        <div class="mapa-stats">
+          <div class="mapa-zone">
+            <span class="zone-name">Região Sul</span>
+            <div class="zone-bar">
+              <div class="zone-fill" style="width:78%"></div>
+            </div>
+            <span class="zone-count">34 serviços</span>
+          </div>
+          <div class="mapa-zone">
+            <span class="zone-name">Centro</span>
+            <div class="zone-bar">
+              <div class="zone-fill" style="width:55%"></div>
+            </div>
+            <span class="zone-count">24 serviços</span>
+          </div>
+          <div class="mapa-zone">
+            <span class="zone-name">Região Leste</span>
+            <div class="zone-bar">
+              <div class="zone-fill" style="width:45%"></div>
+            </div>
+            <span class="zone-count">19 serviços</span>
+          </div>
+          <div class="mapa-zone">
+            <span class="zone-name">Região Oeste</span>
+            <div class="zone-bar">
+              <div class="zone-fill" style="width:30%"></div>
+            </div>
+            <span class="zone-count">13 serviços</span>
+          </div>
+        </div>
+      </main>
+    </section>
+    <section id="screen-perfil" class="screen">
+      <header class="profile-header">
+        <div class="profile-header-top">
+          <button class="profile-back-btn" id="btn-back-perfil" aria-label="Voltar ao início">
+            <i data-lucide="arrow-left" class="icon-md"></i>
+          </button>
+          <span class="profile-header-label">Meu perfil</span>
+          <button class="profile-settings-btn" aria-label="Configurações do perfil">
+            <i data-lucide="lock" class="icon-md"></i>
+          </button>
+        </div>
+        <div class="profile-identity">
+          <div class="profile-avatar">M</div>
+          <div>
+            <span class="profile-greeting">Olá, cidadão</span>
+            <h2>Maria Silva</h2>
+            <span class="profile-location"><i data-lucide="map-pin" class="icon-xs"></i> Poços de Caldas, MG</span>
+          </div>
+        </div>
+      </header>
+      <main class="profile-content">
+        <section class="citizen-badge-card">
+          <div class="citizen-badge-art"><i data-lucide="badge-check" class="icon-2xl"></i></div>
+          <div class="citizen-badge-copy">
+            <span class="profile-section-kicker">Seu reconhecimento</span>
+            <h3>Cidadão Participativo</h3>
+            <p>Você ajuda a prefeitura a identificar problemas e melhorar a cidade.</p>
+            <span class="badge-progress"><i></i> Nível 2 de participação</span>
+          </div>
+        </section>
+
+        <section class="profile-stats" aria-label="Resumo da contribuição">
+          <div><strong>12</strong><span>contribuições</span></div>
+          <div><strong>8</strong><span>resolvidas</span></div>
+          <div><strong>3</strong><span>apoios dados</span></div>
+        </section>
+
+        <section class="profile-section">
+          <div class="profile-section-title-row"><h3>Como você contribui</h3><span>Este mês</span></div>
+          <div class="contribution-list">
+            <div class="contribution-item"><span class="contribution-icon contribution-blue"><i data-lucide="clipboard-list" class="icon-sm"></i></span><div><strong>Relatos enviados</strong><small>Você comunicou 4 situações da cidade</small></div><b>+40 pts</b></div>
+            <div class="contribution-item"><span class="contribution-icon contribution-green"><i data-lucide="check-circle-2" class="icon-sm"></i></span><div><strong>Problemas acompanhados</strong><small>8 chamados chegaram à resolução</small></div><b>+32 pts</b></div>
+            <div class="contribution-item"><span class="contribution-icon contribution-yellow"><i data-lucide="users" class="icon-sm"></i></span><div><strong>Apoio à comunidade</strong><small>Você apoiou 3 demandas próximas</small></div><b>+15 pts</b></div>
+          </div>
+        </section>
+
+        <section class="profile-next-badge">
+          <div class="next-badge-icon"><i data-lucide="badge-check" class="icon-md"></i></div>
+          <div><span>Próximo selo</span><strong>Guardião da Cidade</strong><small>Faltam 13 pontos para desbloquear</small><div class="next-badge-bar"><i></i></div></div>
+        </section>
+
+        <div class="profile-actions">
+          <button class="profile-action-btn" id="profile-go-protocols"><i data-lucide="clipboard-list" class="icon-sm"></i><span>Ver meus protocolos</span><i data-lucide="arrow-right" class="icon-xs"></i></button>
+          <button class="profile-action-btn" id="profile-go-new"><i data-lucide="plus" class="icon-sm"></i><span>Registrar nova contribuição</span><i data-lucide="arrow-right" class="icon-xs"></i></button>
+        </div>
+      </main>
+    </section>
+
+  </div>
+  <div id="app-whatsapp" class="app-module">
+    <div class="whatsapp-container">
+      <header class="wa-header">
+        <button class="wa-back" title="Voltar"><i data-lucide="arrow-left" class="icon-sm"></i></button>
+        <div class="wa-avatar">
+          <i data-lucide="landmark" class="icon-sm text-green-dark"></i>
+        </div>
+        <div class="wa-contact">
+          <span class="wa-name">Ana | Inova Poços</span>
+          <span class="wa-status">Assistente virtual • simulação</span>
+        </div>
+        <i data-lucide="badge-check" class="icon-sm text-yellow-badge"></i>
+      </header>
+      <div class="wa-chat" id="wa-chat">
+      </div>
+      <div class="wa-input-bar">
+        <button class="wa-attach" id="wa-btn-attach" title="Anexar foto ou localização">
+          <i data-lucide="paperclip" class="icon-sm"></i>
+        </button>
+        <input type="text" class="wa-input" id="wa-input" placeholder="Digite uma mensagem..." />
+        <button class="wa-mic" id="wa-btn-mic" title="Gravar áudio">
+          <i data-lucide="mic" class="icon-sm"></i>
+        </button>
+        <button class="wa-send hidden" id="wa-btn-send" title="Enviar">
+          <i data-lucide="send" class="icon-sm"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div id="app-prefeitura" class="app-module">
+    <div class="panel-container">
+      <header class="panel-header">
+        <div class="panel-brand">
+          <div class="panel-logo-box">
+            <img src="marca.svg" alt="Marca do protótipo Inova Poços" />
+          </div>
+          <div>
+            <h1 class="panel-title">Painel de Monitoramento Municipal</h1>
+            <span class="panel-subtitle">Secretaria de Serviços Públicos e Ouvidoria Geral</span>
+          </div>
+        </div>
+        <div class="panel-user">
+          <div>
+            <span class="panel-username">Pessoa Gestora</span>
+            <span class="panel-role">Gestor Operacional de Serviços</span>
+          </div>
+          <button id="btn-panel-logout" class="panel-logout" title="Encerrar sessão"><i data-lucide="log-out"
+              class="icon-sm"></i></button>
+        </div>
+        <button class="computer-mode-btn" id="btn-open-computer">
+          <i data-lucide="monitor" class="icon-sm"></i>
+          <span>Ir para o computador</span>
+        </button>
+      </header>
+      <section class="panel-metrics">
+        <div class="metric-card metric-new">
+          <span class="metric-number">12</span>
+          <span class="metric-label">Novas Entradas Hoje</span>
+        </div>
+        <div class="metric-card metric-progress">
+          <span class="metric-number">63</span>
+          <span class="metric-label">Ordens em Andamento</span>
+        </div>
+        <div class="metric-card metric-done">
+          <span class="metric-number">847</span>
+          <span class="metric-label">Demandas Atendidas</span>
+        </div>
+        <div class="metric-card metric-time">
+          <span class="metric-number">36h</span>
+          <span class="metric-label">Tempo Médio de Resolução</span>
+        </div>
+      </section>
+
+      <section class="computer-dashboard hidden" id="computer-dashboard" aria-label="Central analítica do administrador">
+        <div class="computer-dashboard-head">
+          <div>
+            <span class="dashboard-kicker">Visão computador</span>
+            <h2 class="panel-section-title">Central de inteligência operacional</h2>
+            <p>Dados consolidados para decisão, monitoramento de SLA e priorização de equipes.</p>
+          </div>
+          <div class="dashboard-actions">
+            <button class="dashboard-action"><i data-lucide="filter" class="icon-sm"></i> Filtrar período</button>
+            <button class="dashboard-action"><i data-lucide="download" class="icon-sm"></i> Exportar dados</button>
+          </div>
+        </div>
+        <div class="analytics-kpis">
+          <div class="analytics-kpi"><span class="analytics-kpi-label">Demandas no período</span><strong>1.284</strong><small class="trend-up"><i data-lucide="trending-up" class="icon-xs"></i> 12,8% vs. mês anterior</small></div>
+          <div class="analytics-kpi"><span class="analytics-kpi-label">SLA cumprido</span><strong>87,4%</strong><small class="trend-up"><i data-lucide="clock-3" class="icon-xs"></i> meta municipal: 85%</small></div>
+          <div class="analytics-kpi"><span class="analytics-kpi-label">Canais digitais</span><strong>100%</strong><small><i data-lucide="users" class="icon-xs"></i> App e WhatsApp</small></div>
+          <div class="analytics-kpi"><span class="analytics-kpi-label">Tempo mediano</span><strong>31h</strong><small class="trend-down"><i data-lucide="activity" class="icon-xs"></i> -6h na última semana</small></div>
+        </div>
+        <div class="analytics-grid">
+          <article class="analytics-panel analytics-chart-panel">
+            <div class="analytics-panel-head"><div><h3>Entradas e resoluções</h3><span>Últimos 30 dias • chamados por dia</span></div><span class="chart-legend"><i></i> Entradas <i></i> Resolvidos</span></div>
+            <div class="line-chart" aria-label="Gráfico de entradas e resoluções">
+              <div class="chart-y-labels"><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span></div>
+              <div class="chart-area"><div class="chart-grid-lines"><i></i><i></i><i></i><i></i><i></i></div><svg viewBox="0 0 600 210" role="img" aria-label="Tendência de chamados"><polyline class="chart-line-primary" points="0,148 48,132 96,140 144,106 192,116 240,84 288,96 336,68 384,82 432,52 480,62 528,35 600,48" /><polyline class="chart-line-secondary" points="0,178 48,166 96,174 144,150 192,158 240,132 288,144 336,118 384,132 432,104 480,114 528,90 600,98" /></svg><div class="chart-x-labels"><span>01 set</span><span>08 set</span><span>15 set</span><span>22 set</span><span>29 set</span></div></div>
+            </div>
+          </article>
+          <article class="analytics-panel">
+            <div class="analytics-panel-head"><div><h3>Origem dos chamados</h3><span>Distribuição por canal</span></div><i data-lucide="layers" class="icon-sm text-blue"></i></div>
+            <div class="donut-wrap"><div class="donut-chart"><strong>1.284</strong><span>total</span></div><div class="donut-legend"><span><i class="legend-app"></i> App <b>54%</b></span><span><i class="legend-wa"></i> WhatsApp <b>46%</b></span></div></div>
+          </article>
+          <article class="analytics-panel">
+            <div class="analytics-panel-head"><div><h3>Performance por órgão</h3><span>Volume e resolução no prazo</span></div><i data-lucide="bar-chart-3" class="icon-sm text-blue"></i></div>
+            <div class="org-bars"><div><span>DMAE</span><b>94%</b><i><em style="width:94%"></em></i></div><div><span>DME</span><b>89%</b><i><em style="width:89%"></em></i></div><div><span>Obras</span><b>76%</b><i><em style="width:76%"></em></i></div><div><span>Serviços Públicos</span><b>71%</b><i><em style="width:71%"></em></i></div><div><span>Saúde</span><b>68%</b><i><em style="width:68%"></em></i></div></div>
+          </article>
+          <article class="analytics-panel data-catalog-panel">
+            <div class="analytics-panel-head"><div><h3>Catálogo de dados</h3><span>Campos disponíveis para análise e integração</span></div><i data-lucide="database" class="icon-sm text-blue"></i></div>
+            <div class="data-catalog"><span><b>protocolo</b><small>Identificador único</small></span><span><b>categoria</b><small>Tipo da demanda</small></span><span><b>orgao</b><small>Responsável</small></span><span><b>origem</b><small>App, WhatsApp ou 156</small></span><span><b>endereco</b><small>Localização normalizada</small></span><span><b>status</b><small>Etapa operacional</small></span><span><b>criado_em</b><small>Data e hora</small></span><span><b>sla_horas</b><small>Prazo calculado</small></span></div>
+          </article>
+        </div>
+        <div class="analytics-table-panel">
+          <div class="analytics-panel-head"><div><h3>Registros recentes</h3><span>Consulta operacional com dados prontos para exportação</span></div><button class="dashboard-action"><i data-lucide="search" class="icon-sm"></i> Pesquisar protocolo</button></div>
+          <div class="data-table-wrap"><table class="data-table"><thead><tr><th>Protocolo</th><th>Categoria</th><th>Órgão</th><th>Origem</th><th>Endereço</th><th>Status</th><th>SLA</th></tr></thead><tbody><tr><td>#PC-4829</td><td>Água e Esgoto</td><td>DMAE</td><td><span class="table-source source-app">App</span></td><td>Rua Assis Figueiredo</td><td><span class="table-status status-progress">Em andamento</span></td><td>18h</td></tr><tr><td>#PC-4815</td><td>Iluminação</td><td>DME</td><td><span class="table-source source-wa">WhatsApp</span></td><td>Praça Pedro Sanches</td><td><span class="table-status status-done">Resolvido</span></td><td>12h</td></tr><tr><td>#PC-4802</td><td>Pavimentação</td><td>Obras</td><td><span class="table-source source-app">App</span></td><td>Av. João Pinheiro</td><td><span class="table-status status-new">Novo</span></td><td>04h</td></tr></tbody></table></div>
+        </div>
+        <div class="decision-grid">
+          <article class="decision-panel priority-panel">
+            <div class="analytics-panel-head"><div><h3>Atenção imediata</h3><span>Demandas priorizadas por risco, impacto e tempo aberto</span></div><span class="priority-total">12 críticas</span></div>
+            <div class="priority-list">
+              <div class="priority-item"><span class="priority-dot priority-critical"></span><div><strong>Fiação exposta em via movimentada</strong><small>#PC-4834 • Jardim dos Estados • DME</small></div><b>Crítica</b></div>
+              <div class="priority-item"><span class="priority-dot priority-high"></span><div><strong>Buraco com risco de acidente</strong><small>#PC-4821 • Av. João Pinheiro • Obras</small></div><b>Alta</b></div>
+              <div class="priority-item"><span class="priority-dot priority-high"></span><div><strong>Alagamento recorrente</strong><small>#PC-4819 • Região Sul • DMAE</small></div><b>Alta</b></div>
+            </div>
+          </article>
+          <article class="decision-panel recurrence-panel">
+            <div class="analytics-panel-head"><div><h3>Problemas recorrentes</h3><span>Agrupamento de manifestações semelhantes</span></div><i data-lucide="copy" class="icon-sm text-blue"></i></div>
+            <div class="recurrence-list"><div><span class="recurrence-rank">01</span><div><strong>Buracos e pavimentação</strong><small>128 relatos • 4 bairros • 3 problemas reais</small></div><b>+18%</b></div><div><span class="recurrence-rank">02</span><div><strong>Iluminação apagada</strong><small>96 relatos • 6 bairros • 8 problemas reais</small></div><b>+9%</b></div><div><span class="recurrence-rank">03</span><div><strong>Coleta atrasada</strong><small>64 relatos • 3 bairros • 2 problemas reais</small></div><b>-4%</b></div></div>
+          </article>
+        </div>
+        <section class="city-intelligence-panel">
+          <div class="analytics-panel-head"><div><span class="dashboard-kicker">Território</span><h2 class="panel-section-title">Mapa operacional da cidade</h2><span>Concentração de problemas e demandas por prioridade</span></div><div class="map-filters"><button class="map-filter active">Todos</button><button class="map-filter">Críticas</button><button class="map-filter">Atrasadas</button><button class="map-filter">Em andamento</button></div></div>
+          <div class="city-map-layout"><div class="admin-city-map"><div class="map-road road-a"></div><div class="map-road road-b"></div><div class="map-road road-c"></div><div class="map-zone zone-sul"><span>Região Sul</span><b>34</b></div><div class="map-zone zone-centro"><span>Centro</span><b>24</b></div><div class="map-zone zone-leste"><span>Região Leste</span><b>19</b></div><div class="map-zone zone-oeste"><span>Região Oeste</span><b>13</b></div><span class="city-pin pin-critical"><i data-lucide="alert-triangle" class="icon-xs"></i></span><span class="city-pin pin-high"><i data-lucide="map-pin" class="icon-xs"></i></span><span class="city-pin pin-mid"><i data-lucide="map-pin" class="icon-xs"></i></span><span class="city-pin pin-done"><i data-lucide="check" class="icon-xs"></i></span><div class="map-scale">Mapa de calor • 94 demandas exibidas</div></div><div class="territory-summary"><h3>Região Sul</h3><p>Maior concentração no período selecionado.</p><div class="territory-stat"><span>Demandas abertas</span><b>21</b></div><div class="territory-stat"><span>Resolvidas</span><b>13</b></div><div class="territory-stat"><span>Tempo médio</span><b>2,8 dias</b></div><div class="territory-stat"><span>Reincidência</span><b class="text-yellow-badge">31%</b></div><button class="dashboard-action territory-action"><i data-lucide="map-pin" class="icon-sm"></i> Ver detalhes da região</button></div></div>
+        </section>
+        <div class="admin-analysis-columns">
+          <section class="analysis-table-panel"><div class="analytics-panel-head"><div><h3>Situação dos bairros</h3><span>Comparativo de volume, prazo e reincidência</span></div><button class="period-select">Últimos 30 dias <i data-lucide="chevron-down" class="icon-xs"></i></button></div><div class="compact-table"><div class="compact-row compact-head"><span>Bairro</span><span>Demandas</span><span>Resolvidas</span><span>Atrasadas</span><span>Reinc.</span></div><div class="compact-row"><strong>Região Sul</strong><span>34</span><span class="text-green">27</span><span class="text-red">4</span><span>31%</span></div><div class="compact-row"><strong>Centro</strong><span>24</span><span class="text-green">21</span><span>1</span><span>18%</span></div><div class="compact-row"><strong>Região Leste</strong><span>19</span><span class="text-green">14</span><span class="text-red">3</span><span>24%</span></div><div class="compact-row"><strong>Região Oeste</strong><span>13</span><span class="text-green">11</span><span>1</span><span>16%</span></div></div></section>
+          <section class="analysis-table-panel"><div class="analytics-panel-head"><div><h3>Gestão de equipes</h3><span>Capacidade e carga operacional</span></div><button class="dashboard-action"><i data-lucide="user-plus" class="icon-sm"></i> Atribuir</button></div><div class="team-list"><div><span class="team-avatar">E1</span><div><strong>Equipe Vias Centro</strong><small>Obras • 3 em campo</small></div><b class="team-ok">82%</b></div><div><span class="team-avatar">E2</span><div><strong>Equipe Ilumina Sul</strong><small>DME • 5 em andamento</small></div><b class="team-warn">94%</b></div><div><span class="team-avatar">E3</span><div><strong>Equipe Água 24h</strong><small>DMAE • 1 urgente</small></div><b class="team-ok">64%</b></div><div><span class="team-avatar">E4</span><div><strong>Serviços Urbanos</strong><small>Limpeza • 8 atribuídos</small></div><b class="team-warn">91%</b></div></div></section>
+        </div>
+        <section class="secretariat-panel"><div class="analytics-panel-head"><div><span class="dashboard-kicker">Desempenho operacional</span><h2 class="panel-section-title">Análise por secretaria</h2><span>Indicadores para planejamento e alocação de recursos, sem ranking político.</span></div><button class="period-select">Setembro 2026 <i data-lucide="chevron-down" class="icon-xs"></i></button></div><div class="secretariat-grid"><div><strong>Secretaria de Obras</strong><span>487 recebidos</span><b>391 resolvidos</b><small>Tempo médio: 4,2 dias • Principal: Buracos</small></div><div><strong>DMAE</strong><span>284 recebidos</span><b>248 resolvidos</b><small>Tempo médio: 1,8 dias • Principal: Vazamentos</small></div><div><strong>DME Distribuição</strong><span>219 recebidos</span><b>195 resolvidos</b><small>Tempo médio: 2,1 dias • Principal: Iluminação</small></div><div><strong>Serviços Públicos</strong><span>176 recebidos</span><b>143 resolvidos</b><small>Tempo médio: 3,6 dias • Principal: Limpeza</small></div></div></section>
+      </section>
+      <section class="panel-kanban">
+        <h2 class="panel-section-title">Fluxo de Atendimento das Secretarias</h2>
+        <div class="kanban-filters">
+          <button class="kanban-filter active" data-dept="todos">Todos os Órgãos</button>
+          <button class="kanban-filter" data-dept="dmae">DMAE Água/Esgoto</button>
+          <button class="kanban-filter" data-dept="dme">DME Iluminação</button>
+          <button class="kanban-filter" data-dept="obras">Secretaria de Obras</button>
+          <button class="kanban-filter" data-dept="servicos">Serviços Urbanos</button>
+        </div>
+        <div class="kanban-board" id="kanban-board">
+          <div class="kanban-column" data-status="novo">
+            <div class="kanban-col-header">
+              <span class="kanban-col-dot dot-yellow"></span>
+              <h3>Triagem Inicial</h3>
+              <span class="kanban-col-count" id="kanban-count-novo">4</span>
+            </div>
+            <div class="kanban-cards" id="kanban-novo">
+            </div>
+          </div>
+          <div class="kanban-column" data-status="analise">
+            <div class="kanban-col-header">
+              <span class="kanban-col-dot dot-blue"></span>
+              <h3>Em Vistoria Técnica</h3>
+              <span class="kanban-col-count" id="kanban-count-analise">3</span>
+            </div>
+            <div class="kanban-cards" id="kanban-analise">
+            </div>
+          </div>
+          <div class="kanban-column" data-status="campo">
+            <div class="kanban-col-header">
+              <span class="kanban-col-dot dot-orange"></span>
+              <h3>Equipe em Execução</h3>
+              <span class="kanban-col-count" id="kanban-count-campo">2</span>
+            </div>
+            <div class="kanban-cards" id="kanban-campo">
+            </div>
+          </div>
+          <div class="kanban-column" data-status="concluido">
+            <div class="kanban-col-header">
+              <span class="kanban-col-dot dot-green"></span>
+              <h3>Atendidos e Vistoriados</h3>
+              <span class="kanban-col-count" id="kanban-count-concluido">5</span>
+            </div>
+            <div class="kanban-cards" id="kanban-concluido">
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel-heatmap">
+        <h2 class="panel-section-title">Distribuição Territorial de Demandas</h2>
+        <div class="heatmap-grid">
+          <div class="heatmap-zone heatmap-high">
+            <span class="hz-name">Região Sul</span>
+            <span class="hz-count">34 chamados</span>
+            <div class="hz-bar">
+              <div class="hz-fill" style="width:85%"></div>
+            </div>
+          </div>
+          <div class="heatmap-zone heatmap-mid">
+            <span class="hz-name">Região Central</span>
+            <span class="hz-count">24 chamados</span>
+            <div class="hz-bar">
+              <div class="hz-fill" style="width:60%"></div>
+            </div>
+          </div>
+          <div class="heatmap-zone heatmap-mid">
+            <span class="hz-name">Região Leste</span>
+            <span class="hz-count">19 chamados</span>
+            <div class="hz-bar">
+              <div class="hz-fill" style="width:48%"></div>
+            </div>
+          </div>
+          <div class="heatmap-zone heatmap-low">
+            <span class="hz-name">Região Oeste</span>
+            <span class="hz-count">13 chamados</span>
+            <div class="hz-bar">
+              <div class="hz-fill" style="width:33%"></div>
+            </div>
+          </div>
+          <div class="heatmap-zone heatmap-low">
+            <span class="hz-name">Zona Rural</span>
+            <span class="hz-count">4 chamados</span>
+            <div class="hz-bar">
+              <div class="hz-fill" style="width:10%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel-satisfaction">
+        <h2 class="panel-section-title">Avaliação dos Serviços pelos Cidadãos</h2>
+        <div class="satisfaction-score">
+          <div class="score-circle">
+            <span class="score-value">4.2</span>
+            <span class="score-max">/ 5.0</span>
+          </div>
+          <div class="score-breakdown">
+            <div class="score-row"><span>Avaliação Positiva</span>
+              <div class="score-bar">
+                <div class="sf" style="width:84%"></div>
+              </div><span>84%</span>
+            </div>
+            <div class="score-row"><span>Avaliação Regular</span>
+              <div class="score-bar">
+                <div class="sf sf-mid" style="width:11%"></div>
+              </div><span>11%</span>
+            </div>
+            <div class="score-row"><span>Avaliação Negativa</span>
+              <div class="score-bar">
+                <div class="sf sf-low" style="width:5%"></div>
+              </div><span>5%</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="panel-audit">
+        <h2 class="panel-section-title">Auditoria de Acesso e Sessões</h2>
+        <div class="audit-list" id="audit-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>

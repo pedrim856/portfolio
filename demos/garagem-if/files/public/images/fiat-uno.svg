@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" fill="none">
+  <rect width="400" height="250" rx="16" fill="#f0fdf4"/>
+  <g transform="translate(100, 40)">
+    <!-- Car body -->
+    <path d="M30 120 L50 70 L80 50 L150 50 L180 70 L195 120 Z" fill="#2E7D32" stroke="#1B5E20" stroke-width="2"/>
+    <!-- Roof -->
+    <path d="M65 70 L80 45 L145 45 L165 70" fill="#388E3C" stroke="#1B5E20" stroke-width="2"/>
+    <!-- Windows -->
+    <path d="M75 68 L85 50 L115 50 L115 68 Z" fill="#B2EBF2" stroke="#1B5E20" stroke-width="1"/>
+    <path d="M120 68 L120 50 L148 50 L158 68 Z" fill="#B2EBF2" stroke="#1B5E20" stroke-width="1"/>
+    <!-- Wheels -->
+    <circle cx="65" cy="125" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+    <circle cx="65" cy="125" r="8" fill="#888"/>
+    <circle cx="165" cy="125" r="18" fill="#333" stroke="#222" stroke-width="2"/>
+    <circle cx="165" cy="125" r="8" fill="#888"/>
+    <!-- Headlights -->
+    <rect x="188" y="90" width="12" height="15" rx="3" fill="#FFD54F"/>
+    <rect x="25" y="90" width="12" height="15" rx="3" fill="#EF5350"/>
+    <!-- Door handle -->
+    <rect x="110" y="75" width="15" height="3" rx="1.5" fill="#1B5E20"/>
+  </g>
+  <text x="200" y="210" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700" fill="#1B5E20">Fiat Uno 1.0</text>
+  <text x="200" y="235" text-anchor="middle" font-family="system-ui" font-size="13" fill="#666">Compacto • Flex</text>
+</svg>

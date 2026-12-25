@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <script src="sim.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Arduino Live Studio — Hardware Lab & Development</title>
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&family=Instrument+Sans:wght@400;500;600;700&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
+  
+  
+  <script>
+    (function() {
+      var p = (location.protocol === 'file:') ? './' : './';
+      document.write('<link rel="stylesheet" href="' + p + 'style.css?v=3.3.0">');
+      document.write('<link rel="stylesheet" href="' + p + 'cockpit.css?v=1.3.0">');
+    })();
+  </script>
+  <noscript>
+    <link rel="stylesheet" href="style.css?v=3.3.0">
+    <link rel="stylesheet" href="cockpit.css?v=1.3.0">
+  </noscript>
+</head>
+<body>
+
+<div class="app-container">
+  
+  
+  
+  <header class="deck" id="deck">
+    <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+
+    
+    <div class="row top">
+
+      <button class="nameplate plate" id="lamptest" type="button" title="Testar lâmpadas">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#11161a" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>
+          <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>
+        </svg>
+        <span><span class="np-name">Arduino Studio</span><br><span class="np-sub">OS 2.4</span></span>
+      </button>
+
+      <div class="annun" role="group" aria-label="Alertas do sistema">
+        <button class="master" id="master" type="button" data-state="off" aria-label="Reconhecer alerta">
+          <span class="lens">MASTER<br>CAUTION</span>
+        </button>
+        <div class="cells">
+          <div class="cell wide" id="cLink" data-tone="amber" data-on="true" role="status">Desconectado</div>
+          <div class="cell" id="cHot" data-tone="green" data-on="true">Hot-rl</div>
+          <div class="cell" id="cRx" data-tone="white" data-on="false">Tx/Rx</div>
+          <div class="cell" id="cWr" data-tone="blue" data-on="false">Gravando</div>
+        </div>
+      </div>
+
+      <fieldset class="grp modes-grp">
+        <legend>Modo</legend>
+        <div class="modes" role="tablist" aria-label="Modos do estúdio">
+          <button class="mode" role="tab" data-id="editor" aria-selected="true">
+            <span class="key">1</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg>
+            Editor
+          </button>
+          <button class="mode" role="tab" data-id="hardware" aria-selected="false" tabindex="-1">
+            <span class="key">2</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+            Hardware
+          </button>
+          <button class="mode" role="tab" data-id="balanca" aria-selected="false" tabindex="-1">
+            <span class="key">3</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M7 20h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0L5 7ZM19 7l-3 7a3 3 0 0 0 6 0l-3-7Z"/></svg>
+            Balança
+          </button>
+          <button class="mode" role="tab" data-id="pwm" aria-selected="false" tabindex="-1">
+            <span class="key">4</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17h4V7h5v10h5V7h6"/></svg>
+            PWM
+          </button>
+          <button class="mode" role="tab" data-id="osciloscopio" aria-selected="false" tabindex="-1">
+            <span class="key">5</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m6 15 3-5 3 4 3-8 3 6"/></svg>
+            Osciloscópio
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="tools">
+        <button class="win cmd" id="cmd" type="button" aria-label="Abrir comandos">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span class="lbl">Comandos</span><span class="k" id="cmdKey">Ctrl K</span>
+        </button>
+        <button class="snd" id="snd" type="button" aria-pressed="true" aria-label="Som dos botões" title="Som dos botões">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+            <path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+            <path class="slash" d="m16 9 6 6m0-6-6 6"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    
+    <div class="row instr">
+
+      <fieldset class="grp">
+        <legend>Porta</legend>
+        <div class="rocker">
+          <button class="mini" id="portPrev" type="button" aria-label="Porta anterior">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 6 3 18h18Z"/></svg>
+          </button>
+          <button class="mini" id="portNext" type="button" aria-label="Próxima porta">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18 3 6h18Z"/></svg>
+          </button>
+        </div>
+        <div class="win port-win" aria-live="polite">
+          <div class="id" id="portId">COM3</div>
+          <div class="desc" id="portDesc">Arduino Uno</div>
+        </div>
+        <button class="mini round" id="refresh" type="button" aria-label="Atualizar portas" title="Atualizar portas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 4v5h-5"/></svg>
+        </button>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>Baud</legend>
+        <div class="win seg-win" id="baudWin" aria-hidden="true"></div>
+        <div class="knob" id="knob" role="slider" tabindex="0" aria-label="Velocidade (baud rate)"
+             aria-valuemin="0" aria-valuemax="4" aria-valuenow="3" aria-valuetext="115200 baud"
+             title="Gire: arraste, role o mouse ou use as setas">
+          <div class="ticks"></div>
+          <div class="cap" id="cap"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="grp">
+        <legend>Execução</legend>
+        <button class="pb zero" id="zerar" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+          Zerar
+        </button>
+        <button class="pb stop" id="parar" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>
+          Parar
+        </button>
+        <button class="toggle" id="hot" role="switch" aria-checked="true" type="button" aria-label="Hot-reload">
+          <span class="on">ON</span><span class="nut"></span><span class="lever"></span><span class="off">OFF</span>
+        </button>
+        <div class="cap-label">Hot-reload<small id="hotTxt">recarga ao salvar</small></div>
+      </fieldset>
+
+      <div class="spacer"></div>
+
+      <fieldset class="grp">
+        <legend>Serial</legend>
+        <svg class="gauge" id="gauge" viewBox="0 0 100 100" role="img" aria-label="Uso do canal serial"></svg>
+      </fieldset>
+
+      <div class="arm" id="arm" data-armed="false">
+        <button class="gravar" id="gravar" type="button" aria-disabled="true" tabindex="-1" data-state="idle">
+          <i class="fill"></i>
+          <span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            <b id="gravarLbl">Gravar</b>
+            <em class="k" id="gravarKey" style="font-style:normal">Ctrl+S</em>
+          </span>
+        </button>
+        <button class="guard" id="guard" type="button" aria-label="Destravar botão Gravar" aria-expanded="false">
+          <span>Levante para gravar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  
+  <div style="display:none;" aria-hidden="true">
+    <select id="portSelect"><option value="COM3" selected>COM3</option></select>
+    <select id="baudSelect"><option value="115200" selected>115200</option></select>
+    <input type="checkbox" id="hotReloadToggle" checked>
+    <button id="uploadBtn">Gravar</button>
+    <button id="connectResetBtn">Zerar</button>
+    <button id="masterAllOffBtn">Parar</button>
+    <button id="refreshBoardsBtn">Atualizar</button>
+    <button id="identifyArduinoBtn">Inspecionar</button>
+    <div id="statusPill"><div class="status-dot"></div><span id="statusText"></span></div>
+    <button id="cmdPaletteBtn"></button>
+    <nav id="deckModuleRail">
+      <button class="nav-pill-btn" data-target="codeWorkspace"></button>
+      <button class="nav-pill-btn" data-target="pgSectionNative"></button>
+      <button class="nav-pill-btn" data-target="pgSectionScale"></button>
+      <button class="nav-pill-btn" data-target="pgSectionLighting"></button>
+      <button class="nav-pill-btn" data-target="pgSectionPlotter"></button>
+      <span id="deckRailGlider"></span>
+    </nav>
+  </div>
+
+  
+  <main class="studio-main">
+
+    
+    <section class="view-section active" id="codeWorkspace" role="tabpanel" aria-labelledby="tabCode">
+      <div class="studio-split-grid">
+        
+        
+        <div class="editor-col">
+          <div class="card editor-card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="editor-toolbar">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <select id="sketchSelect" class="select" style="max-width:280px;">
+                  <option value="">Carregando sketches...</option>
+                </select>
+                <button id="newSketchBtn" class="btn btn-outline btn-sm" title="Criar novo sketch">+ Novo</button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div class="editor-file-tab">
+                  <svg class="file-icon-ino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                  <span id="currentFileName">sketch.ino</span>
+                  <span class="badge badge-cyan">C++</span>
+                </div>
+                <span id="saveStatus" class="save-pill">Salvo</span>
+                <button id="saveBtn" class="btn btn-outline btn-sm" title="Salvar arquivo localmente">
+                  Salvar <span class="kbd">Ctrl+S</span>
+                </button>
+              </div>
+            </div>
+
+            
+            <div class="codemirror-wrapper">
+              <textarea id="codeEditor" placeholder="// Digite seu código Arduino aqui..."></textarea>
+            </div>
+          </div>
+
+          
+          <div class="card compiler-card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                Compilador (arduino-cli)
+              </div>
+              <span id="compileDuration" class="badge badge-muted">Pronto</span>
+            </div>
+            <div class="compiler-output" id="compilerLog">Aguardando comando de compilação ou gravação...</div>
+          </div>
+        </div>
+
+        
+        <div class="serial-col">
+          <div class="card serial-card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="seg-switcher">
+                <button id="termTabLog" class="seg-btn active">Terminal Serial</button>
+                <button id="termTabPlotter" class="seg-btn">Plotter Rápido</button>
+              </div>
+
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label style="display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); cursor:pointer;">
+                  <input type="checkbox" id="autoScrollCheck" checked>
+                  Auto-scroll
+                </label>
+                <button id="clearTermBtn" class="btn btn-ghost btn-sm" title="Limpar mensagens do terminal">Limpar</button>
+                <button id="reconnectSerialBtn" class="btn btn-outline btn-sm" title="Reabrir porta serial">Reconectar</button>
+              </div>
+            </div>
+
+            
+            <div class="terminal-pane" id="terminalPane">
+              <div class="terminal-feed" id="terminalFeed"></div>
+              
+              
+              <div class="terminal-input-bar">
+                <input type="text" id="serialInput" class="input" placeholder="Enviar comando ou dados para o Arduino (Enter)..." autocomplete="off" />
+                <button id="sendBtn" class="btn btn-primary btn-sm">Enviar</button>
+              </div>
+            </div>
+
+            
+            <div class="plotter-pane" id="plotterContainer">
+              <div class="chart-wrapper">
+                <canvas id="serialChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    
+    <section class="view-section" id="pgSectionNative" role="tabpanel" aria-labelledby="tabPlayground">
+      <div class="board-lab-container">
+        
+        
+        <div class="card" style="padding:18px 28px;">
+          <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px;">
+            <div>
+              <h2 style="font-size:18px; font-weight:600; color:var(--ink); display:flex; align-items:center; gap:8px;">
+                Laboratório Interativo de Pinos
+                <span class="badge badge-cyan">Firmware Digital Twin</span>
+              </h2>
+              <p style="font-size:12.5px; color:var(--body); margin-top:2px;">
+                Controle em tempo real de pinos digitais, PWM, LEDs indicadores e conversores analógicos A0-A5 sem recompilar.
+              </p>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button class="btn btn-outline btn-sm" onclick="if(window.sendInteractiveCmd) sendInteractiveCmd('ALL:ON')">
+                Ligar Todos (D2-D13)
+              </button>
+              <button class="btn btn-outline btn-sm" onclick="if(window.sendInteractiveCmd) sendInteractiveCmd('ALL:OFF')">
+                Desligar Todos
+              </button>
+              <button id="flashInteractiveBtn" class="btn btn-cyan btn-sm">
+                ↑ Gravar Firmware Interativo
+              </button>
+            </div>
+          </div>
+        </div>
+
+        
+        <div class="hero-leds-grid">
+          
+          
+          <div class="hero-led-card cyan" id="heroPin7Card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="hero-led-top">
+              <div class="led-bulb-assembly" id="led7Bulb">
+                <div class="led-bulb-core"></div>
+              </div>
+              <div class="hero-led-info">
+                <div class="hero-led-title">LED Externo (Pino D7)</div>
+                <div class="hero-led-desc">Controle de saída digital de alta precisão</div>
+                <div style="margin-top:6px;">
+                  <span class="badge badge-muted" id="led7StateText">DESLIGADO (LOW)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-led-controls">
+              <div class="hero-toggle-bar">
+                <button id="pin7ToggleBtn" class="btn btn-outline" style="min-width:110px;" onclick="if(window.togglePin7) togglePin7()">
+                  <span id="pin7BtnText">LIGAR</span>
+                </button>
+                <div class="seg-switcher">
+                  <button class="seg-btn active" id="modePin7Fixed" onclick="if(window.setPin7Mode) setPin7Mode('fixed')">Fixo</button>
+                  <button class="seg-btn" id="modePin7Blink" onclick="if(window.setPin7Mode) setPin7Mode('blink')">Piscar</button>
+                  <button class="seg-btn" id="modePin7Fast" onclick="if(window.setPin7Mode) setPin7Mode('fast')">Strobe</button>
+                  <button class="seg-btn" id="modePin7Sos" onclick="if(window.setPin7Mode) setPin7Mode('sos')">SOS</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; font-family:var(--font-mono); color:var(--muted);">
+                  <span>Frequência / Período:</span>
+                  <span id="blink7ValText" style="color:var(--bright);">500 ms (2.0 Hz)</span>
+                </div>
+                <input type="range" min="30" max="2000" step="10" value="500" id="blink7Slider" oninput="if(window.onPin7Slider) onPin7Slider(this.value)">
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="hero-led-card amber" id="heroPin13Card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="hero-led-top">
+              <div class="led-bulb-assembly" id="led13Bulb">
+                <div class="led-bulb-core"></div>
+              </div>
+              <div class="hero-led-info">
+                <div class="hero-led-title">LED Nativo SMD (Pino D13 / 'L')</div>
+                <div class="hero-led-desc">LED integrado diretamente na PCB do Arduino</div>
+                <div style="margin-top:6px;">
+                  <span class="badge badge-muted" id="led13StateText">DESLIGADO (LOW)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-led-controls">
+              <div class="hero-toggle-bar">
+                <button id="pin13ToggleBtn" class="btn btn-outline" style="min-width:110px;" onclick="if(window.togglePin13) togglePin13()">
+                  <span id="pin13BtnText">LIGAR</span>
+                </button>
+                <div class="seg-switcher">
+                  <button class="seg-btn active" id="modePin13Fixed" onclick="if(window.setPin13Mode) setPin13Mode('fixed')">Fixo</button>
+                  <button class="seg-btn" id="modePin13Blink" onclick="if(window.setPin13Mode) setPin13Mode('blink')">Piscar</button>
+                  <button class="seg-btn" id="modePin13Fast" onclick="if(window.setPin13Mode) setPin13Mode('fast')">Strobe</button>
+                  <button class="seg-btn" id="modePin13Sos" onclick="if(window.setPin13Mode) setPin13Mode('sos')">SOS</button>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px; font-family:var(--font-mono); color:var(--muted);">
+                  <span>Frequência / Período:</span>
+                  <span id="blink13ValText" style="color:var(--bright);">500 ms (2.0 Hz)</span>
+                </div>
+                <input type="range" min="30" max="2000" step="10" value="500" id="blink13Slider" oninput="if(window.onPin13Slider) onPin13Slider(this.value)">
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        
+        <div style="display:grid; grid-template-columns: 1.3fr 0.7fr; gap:16px;">
+          
+          
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Barramento de Pinos Digitais (D2 – D13)</div>
+              <span class="badge badge-muted">PWM: ~3, ~5, ~6, ~9, ~10, ~11</span>
+            </div>
+            <div class="card-body">
+              <div class="pins-grid" id="digitalPinsRack"></div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Canais Analógicos (A0 – A5)</div>
+              <span class="badge badge-cyan">ADC 10-bit</span>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="analog-channels-container" id="analogChannelsList"></div>
+              
+              
+              <div style="margin-top:10px;">
+                <div class="card-title" style="margin-bottom:6px; font-size:11px;">Última Telemetria Recebida</div>
+                <div id="pgMiniConsole" style="background:#08090c; border:1px solid var(--line); border-radius:var(--radius-sm); padding:8px 10px; font-family:var(--font-mono); font-size:11px; color:#34d399; height:50px; overflow-y:auto;">
+                  Aguardando dados...
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    
+    <section class="view-section" id="pgSectionScale" role="tabpanel" aria-labelledby="pgTabScale">
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        
+        
+        <div class="scale-display-panel">
+          <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+          <div class="scale-digits-wrap">
+            <span class="scale-big-digits" id="scaleDisplayDigits">0.000</span>
+            <span class="scale-unit-label" id="scaleDisplayUnit">kg</span>
+          </div>
+
+          
+          <div class="scale-annunciators">
+            <div class="annunciator active" id="scaleAnnunciatorStable">ESTÁVEL</div>
+            <div class="annunciator active" id="scaleAnnunciatorZero">ZERO</div>
+            <div class="annunciator warn" id="scaleAnnunciatorMotion">PESANDO</div>
+          </div>
+
+          
+          <div class="scale-actions-row">
+            <button class="btn btn-cyan" onclick="if(window.executeScaleTare) executeScaleTare()" style="font-size:13px; padding:8px 20px;">
+              Tarar Balança (Zero)
+            </button>
+            <div class="seg-switcher">
+              <button id="btnUnitKg" class="seg-btn active" onclick="if(window.setScaleUnit) setScaleUnit('kg')">KG</button>
+              <button id="btnUnitG" class="seg-btn" onclick="if(window.setScaleUnit) setScaleUnit('g')">G</button>
+            </div>
+          </div>
+
+          <div class="scale-sub-stats">
+            Fator Ativo: <strong id="scaleDisplayFactor">420.00</strong>
+            &nbsp;•&nbsp;
+            ADC Bruto: <strong id="scaleDisplayAdc" style="color:#38bdf8;">0</strong>
+          </div>
+        </div>
+
+        
+        <div class="scale-grid-3">
+          
+          
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Calibração com Peso Padrão</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+              <p style="font-size:12px; color:var(--muted);">Coloque um peso conhecido na plataforma e informe o valor:</p>
+              <div style="display:flex; gap:10px;">
+                <input type="number" id="scaleCalRefWeight" class="input" value="1.000" step="0.1" min="0.01" style="flex:1;">
+                <button class="btn btn-outline" onclick="if(window.startScaleCalibration) startScaleCalibration()">Calibrar</button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Ajuste Fino do Fator</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(-10)">-10</button>
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(-1)">-1</button>
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(1)">+1</button>
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(10)">+10</button>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <input type="number" id="scaleDirectFactorInput" class="input" value="420.00" step="5" style="flex:1;">
+                <button class="btn btn-outline" onclick="if(window.applyDirectScaleFactor) applyDirectScaleFactor()">Salvar</button>
+              </div>
+            </div>
+          </div>
+
+          
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Diagnóstico &amp; Teste</div>
+            </div>
+            <div class="card-body" style="display:flex; flex-direction:column; gap:8px;">
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.executeScaleDiag) executeScaleDiag()">Testar Linhas DT/SCK</button>
+                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.simulateScaleSample) simulateScaleSample()">Simular Peso</button>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="if(window.executeScaleReset) executeScaleReset()">Resetar Fator de Fábrica (420.00)</button>
+            </div>
+          </div>
+
+        </div>
+
+        
+        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:16px;">
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Tendência de Peso em Tempo Real</div>
+            </div>
+            <div class="card-body" style="height:220px;">
+              <canvas id="scaleTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="card-header">
+              <div class="card-title">Histórico de Eventos &amp; Calibração</div>
+              <button class="btn btn-ghost btn-sm" onclick="if(window.clearScaleLogs) clearScaleLogs()">Limpar</button>
+            </div>
+            <div class="card-body" style="padding:10px;">
+              <div class="scale-log-box" id="scaleLogBox">
+                <div style="color:var(--muted); font-size:11px;">[Sistema] Monitor de eventos da balança iniciado...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    
+    <section class="view-section" id="pgSectionLighting" role="tabpanel" aria-labelledby="pgTabLighting">
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="card" style="padding:18px 28px;">
+          <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+          <h2 style="font-size:18px; font-weight:600; color:var(--ink);">Central de Efeitos de Iluminação (PWM Dimmers)</h2>
+          <p style="font-size:12.5px; color:var(--body); margin-top:2px;">Dispare padrões de modulação por largura de pulso nos canais do microcontrolador.</p>
+        </div>
+
+        <div class="lighting-grid">
+          
+          <div class="effect-card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="effect-icon" style="background:rgba(6, 182, 212, 0.15); color:var(--accent);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 style="font-size:14px; font-weight:600; color:var(--ink);">Efeito Fade (Respiração Suave)</h3>
+              <p style="font-size:12px; color:var(--muted); margin-top:4px;">Modulação senoidal suave nos pinos PWM 9 e 10.</p>
+            </div>
+            <button class="btn btn-cyan btn-sm" onclick="if(window.startLightingEffect) startLightingEffect('breathe')">
+              Iniciar Efeito Fade
+            </button>
+          </div>
+
+          <div class="effect-card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="effect-icon" style="background:rgba(245, 158, 11, 0.15); color:var(--warning);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div>
+              <h3 style="font-size:14px; font-weight:600; color:var(--ink);">Alerta Strobe de Alta Frequência</h3>
+              <p style="font-size:12px; color:var(--muted); margin-top:4px;">Pulsos ultra rápidos de atenção nos pinos 7 e 13.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" style="color:var(--warning); border-color:rgba(245, 158, 11, 0.4);" onclick="if(window.startLightingEffect) startLightingEffect('strobe')">
+              Iniciar Strobe
+            </button>
+          </div>
+
+          <div class="effect-card">
+            <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+            <div class="effect-icon" style="background:rgba(239, 68, 68, 0.15); color:var(--danger);">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div>
+              <h3 style="font-size:14px; font-weight:600; color:var(--ink);">Sinal Internacional de SOS</h3>
+              <p style="font-size:12px; color:var(--muted); margin-top:4px;">Código Morse luminoso de emergência (3 curtos, 3 longos, 3 curtos).</p>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="if(window.startLightingEffect) startLightingEffect('sos')">
+              Iniciar Emergência SOS
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="view-section" id="pgSectionPlotter" role="tabpanel" aria-labelledby="pgTabPlotterView">
+      <div style="display:flex; flex-direction:column; gap:16px;">
+        <div class="card">
+          <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+          <div class="card-header">
+            <div class="card-title">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 3v18h18"></path>
+                <path d="m19 9-5 5-4-4-3 3"></path>
+              </svg>
+              Osciloscópio Serial de Alta Amostragem
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button class="btn btn-outline btn-sm" id="fullPlotterPauseBtn" onclick="togglePlotterPause()">Pausar</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearPlotterData()">Limpar Gráfico</button>
+            </div>
+          </div>
+          <div class="card-body" style="height:calc(100vh - 250px); min-height:480px; position:relative;">
+            <canvas id="fullOscilloscopeChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  
+  <div class="modal-backdrop" id="inspectorModal">
+    <div class="modal-card">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent);">
+            <rect x="4" y="4" width="16" height="16" rx="2"></rect>
+            <path d="M9 9h6v6H9z"></path>
+            <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"></path>
+          </svg>
+          <span>Diagnóstico &amp; Identificação do Arduino</span>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="closeInspectorBtn" style="font-size:16px;">✕</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <div id="inspectorLoading" style="display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; padding:24px 0; justify-content:center;">
+          <span class="status-dot" style="background:var(--accent); animation:pulse-dot 0.8s infinite;"></span>
+          <span>Analisando porta serial e identificando código gravado no Arduino...</span>
+        </div>
+
+        
+        <div id="inspectorContent" style="display:none; flex-direction:column; gap:14px;">
+          
+          
+          <div class="diag-section">
+            <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--accent); letter-spacing:0.04em;">
+              Hardware &amp; Conexão
+            </div>
+            <div class="diag-row">
+              <span class="diag-key">Modelo da Placa:</span>
+              <span class="diag-val" id="diagBoardName">Arduino UNO</span>
+            </div>
+            <div class="diag-row">
+              <span class="diag-key">Porta Serial:</span>
+              <span class="diag-val" id="diagBoardPort">COM3</span>
+            </div>
+            <div class="diag-row">
+              <span class="diag-key">ID do Chip / USB:</span>
+              <span class="diag-val" id="diagBoardHwid">VID:PID=2341:0043</span>
+            </div>
+            <div class="diag-row">
+              <span class="diag-key">Velocidade:</span>
+              <span class="diag-val" id="diagBoardBaud">115200 Baud</span>
+            </div>
+          </div>
+
+          
+          <div class="diag-section">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="font-size:11px; font-weight:600; text-transform:uppercase; color:var(--accent); letter-spacing:0.04em;">
+                O que está rodando no Arduino
+              </div>
+              <span class="badge badge-cyan" id="diagFirmwareBadge">Firmware Interativo</span>
+            </div>
+
+            <div style="font-size:13.5px; font-weight:600; color:var(--ink); margin-top:2px;" id="diagFirmwareTitle">
+              Arduino Live Studio Ultra Playground
+            </div>
+
+            <p style="font-size:12px; color:var(--body); line-height:1.45;" id="diagFirmwareDesc">
+              O firmware interativo está instalado e respondendo com telemetria contínua.
+            </p>
+
+            <div style="margin-top:6px;">
+              <div style="font-size:10.5px; font-family:var(--font-mono); color:var(--muted); margin-bottom:4px;">
+                Amostra de Pacotes Seriais Recebidos:
+              </div>
+              <div class="sample-stream-box" id="diagSampleBox">Aguardando dados...</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" id="diagResetBtn">
+            ⚡ Reiniciar &amp; Zerar Placa
+          </button>
+          <button class="btn btn-cyan btn-sm" id="diagFlashBtn">
+            ↑ Gravar Firmware Interativo (1-Clique)
+          </button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="dismissInspectorBtn">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div id="cmdPaletteModal" class="cmd-palette-backdrop" style="display:none;">
+    <div class="cmd-palette-card">
+      <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+      <div class="cmd-search-header">
+        <svg class="cmd-search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="cmdPaletteInput" class="cmd-palette-input" placeholder="Buscar módulo ou comando... (ex: zerar, osciloscópio, gravar)" autocomplete="off" spellcheck="false">
+        <button class="cmd-close-btn" id="cmdPaletteCloseBtn" title="Fechar (ESC)">ESC</button>
+      </div>
+
+      <div class="cmd-palette-results" id="cmdPaletteResults">
+        
+      </div>
+
+      <div class="cmd-palette-footer">
+        <div class="cmd-hint-group">
+          <span><kbd>↑</kbd><kbd>↓</kbd> Selecionar</span>
+          <span><kbd>↵</kbd> Executar</span>
+          <span><kbd>ESC</kbd> Fechar</span>
+        </div>
+        <div class="cmd-footer-tag">LAB OS COMMAND CORE</div>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="toast-container" id="toastContainer"></div>
+
+</div>
+
+
+<script>
+  (function() {
+    var p = (location.protocol === 'file:') ? './' : './';
+    document.write('<script src="' + p + 'cockpit.js?v=1.3.0"><\/script>');
+    document.write('<script src="' + p + 'app.js?v=1.3.0"><\/script>');
+  })();
+</script>
+<noscript>
+  <script src="cockpit.js?v=1.3.0"></script>
+  <script src="app.js?v=1.3.0"></script>
+</noscript>
+
+</body>
+</html>

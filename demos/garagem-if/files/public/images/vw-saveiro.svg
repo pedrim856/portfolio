@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" fill="none">
+  <rect width="400" height="250" rx="16" fill="#f0fdf4"/>
+  <g transform="translate(80, 38)">
+    <path d="M25 125 L42 72 L78 52 L162 52 L192 72 L208 125 Z" fill="#ECEFF1" stroke="#B0BEC5" stroke-width="2"/>
+    <path d="M58 72 L76 47 L145 47 L168 72" fill="#F5F5F5" stroke="#B0BEC5" stroke-width="2"/>
+    <path d="M68 70 L80 52 L118 52 L118 70 Z" fill="#B2EBF2" stroke="#B0BEC5" stroke-width="1"/>
+    <path d="M123 70 L123 52 L148 52 L160 70 Z" fill="#B2EBF2" stroke="#B0BEC5" stroke-width="1"/>
+    <rect x="158" y="55" width="55" height="35" rx="3" fill="#CFD8DC" stroke="#B0BEC5" stroke-width="1"/>
+    <line x1="158" y1="72" x2="213" y2="72" stroke="#B0BEC5" stroke-width="1"/>
+    <circle cx="65" cy="130" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+    <circle cx="65" cy="130" r="9" fill="#888"/>
+    <circle cx="178" cy="130" r="20" fill="#333" stroke="#222" stroke-width="2"/>
+    <circle cx="178" cy="130" r="9" fill="#888"/>
+    <rect x="200" y="92" width="12" height="16" rx="3" fill="#FFD54F"/>
+    <rect x="18" y="92" width="12" height="16" rx="3" fill="#EF5350"/>
+  </g>
+  <text x="200" y="215" text-anchor="middle" font-family="system-ui" font-size="18" font-weight="700" fill="#37474F">VW Saveiro 1.6</text>
+  <text x="200" y="238" text-anchor="middle" font-family="system-ui" font-size="13" fill="#666">Caminhonete • Flex</text>
+</svg>

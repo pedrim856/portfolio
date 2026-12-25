@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Garagem IFSULDEMINAS — Campus Muzambinho</title>
+    <meta name="description" content="Sistema de gerenciamento de frota de veículos do IFSULDEMINAS Campus Muzambinho" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="/lucide.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="9" fill="#2E7D32" />
+              <text x="16" y="22" text-anchor="middle" font-family="Inter,system-ui" font-size="16" font-weight="800" fill="#fff">IF</text>
+            </svg>
+          </span>
+          <span class="brand-name label">Garagem IF</span>
+        </div>
+
+        <button type="button" class="collapse-btn" id="collapseBtn" aria-label="Recolher sidebar">
+          <i data-lucide="panel-left"></i>
+        </button>
+
+        <hr class="divider" />
+
+        <div class="profile">
+          <span class="avatar">
+            <div class="avatar-placeholder">
+              <i data-lucide="user" style="width:22px;height:22px"></i>
+            </div>
+          </span>
+          <span class="profile-text label">
+            <span class="profile-name">Administrador</span>
+            <span class="profile-role">Campus Muzambinho</span>
+          </span>
+        </div>
+
+        <ul class="nav" id="mainNav">
+          <li class="indicator" aria-hidden="true"></li>
+          <li>
+            <button type="button" data-tip="Garagem" data-view="garage" class="active">
+              <i data-lucide="car"></i>
+              <span class="label">Garagem</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-tip="Relatórios" data-view="dashboard">
+              <i data-lucide="bar-chart-3"></i>
+              <span class="label">Relatórios</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-tip="Comparar" data-view="compare">
+              <i data-lucide="git-compare-arrows"></i>
+              <span class="label">Comparar</span>
+            </button>
+          </li>
+          <li style="display:none;">
+            <button type="button" data-tip="Adicionar Veículo" data-view="add" id="navAddVehicleBtn">
+              <i data-lucide="circle-plus"></i>
+              <span class="label">Novo Veículo</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-tip="Agendamentos" data-view="schedules">
+              <i data-lucide="calendar"></i>
+              <span class="label">Agendamentos</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-tip="Tempo Real" data-view="realtime">
+              <i data-lucide="timer"></i>
+              <span class="label">Tempo Real</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-tip="Histórico" data-view="history">
+              <i data-lucide="history"></i>
+              <span class="label">Histórico</span>
+            </button>
+          </li>
+        </ul>
+
+        <button type="button" class="theme-toggle" id="themeToggle" data-tip="Modo Escuro" aria-label="Alternar modo escuro" aria-pressed="false">
+          <i data-lucide="moon"></i>
+          <span class="theme-label label">Modo Escuro</span>
+          <span class="switch"><span></span></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ═══════════════════════ MAIN CONTENT ═══════════════════════ -->
+    <main class="main-content" id="mainContent">
+
+      <!-- ─── HEADER ─── -->
+      <header class="page-header">
+        <div class="header-left">
+          <h1 id="pageTitle">Garagem</h1>
+          <p class="header-subtitle" id="pageSubtitle">Frota de veículos do IFSULDEMINAS Campus Muzambinho</p>
+        </div>
+        <div class="header-right">
+          <div class="search-box" id="searchBox">
+            <i data-lucide="search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar veículo..." />
+          </div>
+          <div class="header-stats" id="headerStats"></div>
+        </div>
+      </header>
+
+      <!-- ─── GARAGE VIEW ─── -->
+      <section class="view active" id="viewGarage">
+        <div style="display:flex; justify-content:flex-end; margin-bottom: 24px;">
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('navAddVehicleBtn').click()" style="padding: 10px 20px; font-weight: 600; border-radius: 8px; box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);">
+            <i data-lucide="plus" style="width:18px;height:18px;"></i>
+            Cadastrar Novo Veículo
+          </button>
+        </div>
+        <div class="vehicles-grid" id="vehiclesGrid">
+          <!-- Cards rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ─── DASHBOARD VIEW ─── -->
+      <section class="view" id="viewDashboard">
+        <div class="dashboard">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="dash-card full">
+            <h3 class="dash-card-title">Patrimônio & Valorização da Frota</h3>
+            <div class="finance-grid" id="financeGrid"></div>
+            <div class="finance-list" id="financeList"></div>
+          </div>
+
+          <div class="dash-card full">
+            <h3 class="dash-card-title">Centro de Manutenção <span class="dash-card-subtitle">— 100% das manutenções</span></h3>
+            <div class="maint-status-strip" id="maintSummaryStats"></div>
+            <div class="maint-fleet" id="maintByVehicle"></div>
+            <div class="maint-toolbar">
+              <select id="maintFilterVehicle"><option value="">Todos os veículos</option></select>
+              <select id="maintFilterStatus">
+                <option value="">Todos os status</option>
+                <option value="pendente">Pendentes</option>
+                <option value="concluida">Concluídos</option>
+                <option value="vencido">Vencidos</option>
+              </select>
+            </div>
+            <div id="maintItemsTable"></div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="dash-card">
+              <h3 class="dash-card-title">Gasto Mensal de Combustível</h3>
+              <div class="dash-bars" id="monthlyBars"></div>
+            </div>
+
+            <div class="dash-card">
+              <h3 class="dash-card-title">Top Veículos por Gasto</h3>
+              <div id="rankingList"></div>
+            </div>
+
+            <div class="dash-card">
+              <h3 class="dash-card-title">Consumo Médio da Frota</h3>
+              <div class="dash-bars" id="fleetConsumption"></div>
+            </div>
+
+            <div class="dash-card">
+              <h3 class="dash-card-title">Viagens Recentes</h3>
+              <div id="recentTrips"></div>
+            </div>
+
+            <div class="dash-card full">
+              <h3 class="dash-card-title">Alertas de Manutenção</h3>
+              <div id="maintAlerts"></div>
+            </div>
+
+            <div class="dash-card full">
+              <h3 class="dash-card-title">Empréstimos em Aberto (TEV)</h3>
+              <div id="openAudits"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── COMPARE VIEW ─── -->
+      <section class="view" id="viewCompare">
+        <div class="compare-container">
+          <div class="compare-header">
+            <h2>Comparar Veículos</h2>
+            <p>Selecione de 2 a 4 veículos e descubra qual é a melhor opção para uso: consumo, custo por km, valorização, pneus e manutenção.</p>
+          </div>
+          <div class="compare-selector" id="compareSelector">
+            <!-- Checkboxes rendered by JS -->
+          </div>
+          <button class="btn btn-primary" id="compareBtn" disabled>
+            <i data-lucide="bar-chart-3"></i>
+            Comparar Selecionados
+          </button>
+          <div class="compare-results" id="compareResults" style="display:none">
+            <!-- Results rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── ADD VEHICLE VIEW ─── -->
+      <section class="view" id="viewAdd">
+        <div class="form-container">
+          <h2>Cadastrar Novo Veículo</h2>
+          <form id="vehicleForm" class="vehicle-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="vName">Nome do veículo *</label>
+                <input type="text" id="vName" name="name" required placeholder="Ex: Fiat Uno 1.0" />
+              </div>
+              <div class="form-group">
+                <label for="vPlate">Placa *</label>
+                <input type="text" id="vPlate" name="plate" required placeholder="Ex: MUZ-1A23" />
+              </div>
+              <div class="form-group">
+                <label for="vCode">Código Patrimônio *</label>
+                <input type="text" id="vCode" name="code" required placeholder="Ex: PAT-00107" />
+              </div>
+              <div class="form-group">
+                <label for="vType">Tipo</label>
+                <select id="vType" name="type">
+                  <option value="carro">Carro</option>
+                  <option value="caminhonete">Caminhonete</option>
+                  <option value="van">Van</option>
+                  <option value="ônibus">Ônibus</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="vYear">Ano</label>
+                <input type="number" id="vYear" name="year" placeholder="2024" />
+              </div>
+              <div class="form-group">
+                <label for="vColor">Cor</label>
+                <input type="text" id="vColor" name="color" placeholder="Branco" />
+              </div>
+              <div class="form-group">
+                <label for="vFuel">Combustível</label>
+                <select id="vFuel" name="fuel_type">
+                  <option value="flex">Flex</option>
+                  <option value="gasolina">Gasolina</option>
+                  <option value="etanol">Etanol</option>
+                  <option value="diesel">Diesel</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="vKm">KM Atual</label>
+                <input type="number" id="vKm" name="current_km" placeholder="0" step="0.1" />
+              </div>
+              <div class="form-group">
+                <label for="vPurchaseValue">Valor de Compra (R$)</label>
+                <input type="number" id="vPurchaseValue" name="purchase_value" placeholder="Ex: 45000.00" step="0.01" min="0" />
+              </div>
+              <div class="form-group">
+                <label for="vPurchaseDate">Data de Compra</label>
+                <input type="date" id="vPurchaseDate" name="purchase_date" />
+              </div>
+              <div class="form-group">
+                <label for="vStatus">Status</label>
+                <select id="vStatus" name="status">
+                  <option value="disponível">Disponível</option>
+                  <option value="em uso">Em Uso</option>
+                  <option value="manutenção">Manutenção</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">
+              <i data-lucide="plus"></i>
+              Cadastrar Veículo
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ─── SCHEDULES VIEW ─── -->
+      <section class="view" id="viewSchedules">
+        <div class="dash-card full" style="margin-top:20px; background: transparent; border: none; box-shadow: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 class="dash-card-title" style="margin: 0;">Agendamentos da Frota</h3>
+            <span class="card-tag" style="background: var(--surface); color: var(--text);"><i data-lucide="calendar-clock"></i> Futuros</span>
+          </div>
+          <div id="schedulesTimeline" class="history-timeline">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── REALTIME VIEW ─── -->
+      <section class="view" id="viewRealtime">
+        <div class="dash-card full" style="margin-top:20px; background: transparent; border: none; box-shadow: none;">
+          <h3 class="dash-card-title">Viagens em Tempo Real</h3>
+          <div id="realtimeGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 20px; margin-top:20px;">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── HISTORY VIEW ─── -->
+      <section class="view" id="viewHistory">
+        <div class="dash-card full" style="margin-top:20px; background: transparent; border: none; box-shadow: none;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h3 class="dash-card-title" style="margin: 0;">Histórico de Viagens</h3>
+            <span class="card-tag" style="background: var(--surface); color: var(--text);"><i data-lucide="check-circle-2"></i> Viagens Concluídas</span>
+          </div>
+          <div id="historyTimeline" class="history-timeline">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ═══════════════════ VEHICLE DETAIL MODAL ═══════════════════ -->
+    <div class="modal-overlay" id="modalOverlay">
+      <div class="modal" id="vehicleModal">
+        <button class="modal-close" id="modalClose">
+          <i data-lucide="x"></i>
+        </button>
+        <div class="modal-content" id="modalContent">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════ TOAST ═══════════════════ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="main.js"></script>
+  </body>
+</html>

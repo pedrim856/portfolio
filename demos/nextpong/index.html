@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NextPong · demonstração</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../rt/host.css">
+</head>
+<body data-state="loading">
+<header class="bar">
+  <a class="back" href="../../#nextpong"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg><span>Portfólio</span></a>
+  <p class="name">NextPong</p>
+  <p class="note">Dados fictícios. Para entrar: visitante, senha nextpong. Nada é salvo.</p>
+  <button id="restart" type="button">Reiniciar</button>
+</header>
+<main>
+  <section id="gate" aria-live="polite">
+    <p class="flight">PH 06</p>
+    <h1>NextPong</h1>
+    <div id="progress"><i></i></div>
+    <p id="step">Preparando</p>
+  </section>
+  <iframe id="app" title="NextPong" allow="fullscreen"></iframe>
+</main>
+<script>window.DEMO={"app":"nextpong","name":"NextPong","note":"Dados fictícios. Para entrar: visitante, senha nextpong. Nada é salvo.","runtime":"py","start":"/","packages":["sqlite3","pillow"],"seedDay":"2026-12-24"};</script>
+<script src="../rt/host.js"></script>
+</body>
+</html>
