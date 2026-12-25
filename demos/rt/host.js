@@ -40,7 +40,7 @@ async function start() {
     else if (data.type === 'error') fail(data.message);
     else if (data.type === 'ready') show(`${here}~${id}${D.start}`);
   };
-  worker.postMessage({ type: 'boot', rt, app: here, packages: D.packages || [], seedDay: D.seedDay });
+  worker.postMessage({ type: 'boot', rt, app: here, packages: D.packages || [], asgi: !!D.asgi, seedDay: D.seedDay });
 }
 $('#restart').addEventListener('click', () => location.reload());
 start().catch((e) => fail(e.message));

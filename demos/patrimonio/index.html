@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Patrimônio IF · demonstração</title>
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../rt/host.css">
+</head>
+<body data-state="loading">
+<header class="bar">
+  <a class="back" href="../../#patrimonio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-7-7 7 7 7"/></svg><span>Portfólio</span></a>
+  <p class="name">Patrimônio IF</p>
+  <p class="note">Itens e veículos fictícios. Não é um sistema oficial. Nada é salvo.</p>
+  <button id="restart" type="button">Reiniciar</button>
+</header>
+<main>
+  <section id="gate" aria-live="polite">
+    <p class="flight">PH 09</p>
+    <h1>Patrimônio IF</h1>
+    <div id="progress"><i></i></div>
+    <p id="step">Preparando</p>
+  </section>
+  <iframe id="app" title="Patrimônio IF" allow="fullscreen"></iframe>
+</main>
+<script>window.DEMO={"seedDay":"2026-12-25","app":"patrimonio","name":"Patrimônio IF","note":"Itens e veículos fictícios. Não é um sistema oficial. Nada é salvo.","runtime":"py","asgi":true,"start":"/","packages":["sqlite3","fastapi","sqlalchemy"]};</script>
+<script src="../rt/host.js"></script>
+</body>
+</html>
