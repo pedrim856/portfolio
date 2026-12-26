@@ -17,13 +17,23 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/clike/clike.min.js"></script>
-  
+  <script>
+    (function() {
+      var lite = false;
+      try { lite = localStorage.getItem('cabin.mode') === 'lite'; } catch (e) {}
+      if (lite || location.protocol === 'file:' || innerWidth < 1000 || !window.WebGL2RenderingContext) return;
+      document.documentElement.classList.add('cabin-boot');
+      setTimeout(function() { document.documentElement.classList.remove('cabin-boot'); }, 15000);
+    })();
+  </script>
+
   
   <script>
     (function() {
       var p = (location.protocol === 'file:') ? './' : './';
       document.write('<link rel="stylesheet" href="' + p + 'style.css?v=3.3.0">');
-      document.write('<link rel="stylesheet" href="' + p + 'cockpit.css?v=1.3.0">');
+      document.write('<link rel="stylesheet" href="' + p + 'cockpit.css?v=2.0.0">');
+      document.write('<link rel="stylesheet" href="' + p + 'cabin.css?v=1.0.0">');
     })();
   </script>
   <noscript>
@@ -32,6 +42,34 @@
   </noscript>
 </head>
 <body>
+
+
+<div id="cabinLoader" role="status"><b>Arduino Live Studio</b><i></i><span>Energizando a cabine</span></div>
+<canvas id="cabinCanvas" aria-hidden="true"></canvas>
+<div id="cabinScreens">
+  <div class="mfd" id="mfd-editor"></div>
+  <div class="mfd" id="mfd-serial"></div>
+  <div class="mfd" id="mfd-scale"></div>
+  <div class="mfd" id="mfd-scope"></div>
+</div>
+<nav id="cabinDock" aria-label="Vistas da cabine">
+  <button id="dockCabin" type="button">Cabine <kbd>0</kbd></button>
+  <span class="sep"></span>
+  <button type="button" data-tab="editor">Editor <kbd>1</kbd></button>
+  <button type="button" data-tab="hardware">Hardware <kbd>2</kbd></button>
+  <button type="button" data-tab="balanca">Balança <kbd>3</kbd></button>
+  <button type="button" data-tab="pwm">PWM <kbd>4</kbd></button>
+  <button type="button" data-tab="osciloscopio">Osciloscópio <kbd>5</kbd></button>
+  <span class="sep"></span>
+  <button id="dockLink" type="button" data-proxy="#cLink" title="Conectar ou liberar a porta">Desconectado</button>
+  <button type="button" data-proxy="#zerar" title="Reiniciar a placa e zerar os pinos">Zerar <kbd>Z</kbd></button>
+  <button id="dockStop" type="button" data-proxy="#parar" title="Desligar todos os pinos e efeitos">Parar <kbd>X</kbd></button>
+  <span class="sep"></span>
+  <button type="button" data-proxy="#cmd">Comandos <kbd>Ctrl K</kbd></button>
+  <button id="dockSnd" type="button" data-proxy="#snd" aria-pressed="true" title="Som dos botões"><span class="on">Som ligado</span><span class="off">Som desligado</span></button>
+  <button id="dockLite" type="button" title="Trocar a cabine 3D pela interface simples">Modo leve</button>
+</nav>
+<div id="cabinTip" role="tooltip" hidden></div>
 
 <div class="app-container">
   
@@ -48,7 +86,7 @@
           <rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".8"/>
           <path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>
         </svg>
-        <span><span class="np-name">Arduino Studio</span><br><span class="np-sub">OS 2.4</span></span>
+        <span><span class="np-name">Arduino Studio</span><br><span class="np-sub">OS 3.0</span></span>
       </button>
 
       <div class="annun" role="group" aria-label="Alertas do sistema">
@@ -95,6 +133,7 @@
       </fieldset>
 
       <div class="tools">
+        <button id="open3dBtn" type="button">Cabine 3D</button>
         <button class="win cmd" id="cmd" type="button" aria-label="Abrir comandos">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <span class="lbl">Comandos</span><span class="k" id="cmdKey">Ctrl K</span>
@@ -184,7 +223,7 @@
   
   <div style="display:none;" aria-hidden="true">
     <select id="portSelect"><option value="COM3" selected>COM3</option></select>
-    <select id="baudSelect"><option value="115200" selected>115200</option></select>
+    <select id="baudSelect"><option>9600</option><option>19200</option><option>57600</option><option selected>115200</option><option>230400</option></select>
     <input type="checkbox" id="hotReloadToggle" checked>
     <button id="uploadBtn">Gravar</button>
     <button id="connectResetBtn">Zerar</button>
@@ -235,6 +274,7 @@
                 <button id="saveBtn" class="btn btn-outline btn-sm" title="Salvar arquivo localmente">
                   Salvar <span class="kbd">Ctrl+S</span>
                 </button>
+                <button class="btn mfd-zoom" data-zoom="editor" type="button" title="Aproximar ou afastar a tela do editor">⤢<span class="word">&nbsp;Ampliar</span></button>
               </div>
             </div>
 
@@ -278,6 +318,7 @@
                 </label>
                 <button id="clearTermBtn" class="btn btn-ghost btn-sm" title="Limpar mensagens do terminal">Limpar</button>
                 <button id="reconnectSerialBtn" class="btn btn-outline btn-sm" title="Reabrir porta serial">Reconectar</button>
+                <button class="btn mfd-zoom" data-zoom="serial" type="button" title="Aproximar ou afastar a tela da serial" aria-label="Ampliar a tela da serial">⤢</button>
               </div>
             </div>
 
@@ -322,10 +363,10 @@
               </p>
             </div>
             <div style="display:flex; align-items:center; gap:10px;">
-              <button class="btn btn-outline btn-sm" onclick="if(window.sendInteractiveCmd) sendInteractiveCmd('ALL:ON')">
+              <button id="pinsAllOn" class="btn btn-outline btn-sm" onclick="if(window.sendInteractiveCmd) sendInteractiveCmd('ALL:ON')">
                 Ligar Todos (D2-D13)
               </button>
-              <button class="btn btn-outline btn-sm" onclick="if(window.sendInteractiveCmd) sendInteractiveCmd('ALL:OFF')">
+              <button id="pinsAllOff" class="btn btn-outline btn-sm" onclick="if(window.sendInteractiveCmd) sendInteractiveCmd('ALL:OFF')">
                 Desligar Todos
               </button>
               <button id="flashInteractiveBtn" class="btn btn-cyan btn-sm">
@@ -479,7 +520,7 @@
 
           
           <div class="scale-actions-row">
-            <button class="btn btn-cyan" onclick="if(window.executeScaleTare) executeScaleTare()" style="font-size:13px; padding:8px 20px;">
+            <button id="scaleTareBtn" class="btn btn-cyan" onclick="if(window.executeScaleTare) executeScaleTare()" style="font-size:13px; padding:8px 20px;">
               Tarar Balança (Zero)
             </button>
             <div class="seg-switcher">
@@ -520,11 +561,11 @@
               <div class="card-title">Ajuste Fino do Fator</div>
             </div>
             <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
-              <div style="display:flex; gap:8px;">
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(-10)">-10</button>
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(-1)">-1</button>
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(1)">+1</button>
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(10)">+10</button>
+              <div class="factor-steps" style="display:flex; gap:8px;">
+                <button data-factor="-10" class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(-10)">-10</button>
+                <button data-factor="-1" class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(-1)">-1</button>
+                <button data-factor="1" class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(1)">+1</button>
+                <button data-factor="10" class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.stepScaleFactor) stepScaleFactor(10)">+10</button>
               </div>
               <div style="display:flex; gap:8px;">
                 <input type="number" id="scaleDirectFactorInput" class="input" value="420.00" step="5" style="flex:1;">
@@ -534,24 +575,24 @@
           </div>
 
           
-          <div class="card">
+          <div class="card scale-diag-card">
             <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
             <div class="card-header">
               <div class="card-title">Diagnóstico &amp; Teste</div>
             </div>
             <div class="card-body" style="display:flex; flex-direction:column; gap:8px;">
               <div style="display:flex; gap:8px;">
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.executeScaleDiag) executeScaleDiag()">Testar Linhas DT/SCK</button>
-                <button class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.simulateScaleSample) simulateScaleSample()">Simular Peso</button>
+                <button id="scaleDiagBtn" class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.executeScaleDiag) executeScaleDiag()">Testar Linhas DT/SCK</button>
+                <button id="scaleSimBtn" class="btn btn-outline btn-sm" style="flex:1;" onclick="if(window.simulateScaleSample) simulateScaleSample()">Simular Peso</button>
               </div>
-              <button class="btn btn-danger btn-sm" onclick="if(window.executeScaleReset) executeScaleReset()">Resetar Fator de Fábrica (420.00)</button>
+              <button id="scaleResetBtn" class="btn btn-danger btn-sm" onclick="if(window.executeScaleReset) executeScaleReset()">Resetar Fator de Fábrica (420.00)</button>
             </div>
           </div>
 
         </div>
 
         
-        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:16px;">
+        <div class="scale-trends" style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:16px;">
           <div class="card">
             <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
             <div class="card-header">
@@ -601,7 +642,7 @@
               <h3 style="font-size:14px; font-weight:600; color:var(--ink);">Efeito Fade (Respiração Suave)</h3>
               <p style="font-size:12px; color:var(--muted); margin-top:4px;">Modulação senoidal suave nos pinos PWM 9 e 10.</p>
             </div>
-            <button class="btn btn-cyan btn-sm" onclick="if(window.startLightingEffect) startLightingEffect('breathe')">
+            <button data-effect="breathe" class="btn btn-cyan btn-sm" onclick="if(window.startLightingEffect) startLightingEffect('breathe')">
               Iniciar Efeito Fade
             </button>
           </div>
@@ -617,7 +658,7 @@
               <h3 style="font-size:14px; font-weight:600; color:var(--ink);">Alerta Strobe de Alta Frequência</h3>
               <p style="font-size:12px; color:var(--muted); margin-top:4px;">Pulsos ultra rápidos de atenção nos pinos 7 e 13.</p>
             </div>
-            <button class="btn btn-outline btn-sm" style="color:var(--warning); border-color:rgba(245, 158, 11, 0.4);" onclick="if(window.startLightingEffect) startLightingEffect('strobe')">
+            <button data-effect="strobe" class="btn btn-outline btn-sm" style="color:var(--warning); border-color:rgba(245, 158, 11, 0.4);" onclick="if(window.startLightingEffect) startLightingEffect('strobe')">
               Iniciar Strobe
             </button>
           </div>
@@ -635,7 +676,7 @@
               <h3 style="font-size:14px; font-weight:600; color:var(--ink);">Sinal Internacional de SOS</h3>
               <p style="font-size:12px; color:var(--muted); margin-top:4px;">Código Morse luminoso de emergência (3 curtos, 3 longos, 3 curtos).</p>
             </div>
-            <button class="btn btn-danger btn-sm" onclick="if(window.startLightingEffect) startLightingEffect('sos')">
+            <button data-effect="sos" class="btn btn-danger btn-sm" onclick="if(window.startLightingEffect) startLightingEffect('sos')">
               Iniciar Emergência SOS
             </button>
           </div>
@@ -659,7 +700,7 @@
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <button class="btn btn-outline btn-sm" id="fullPlotterPauseBtn" onclick="togglePlotterPause()">Pausar</button>
-              <button class="btn btn-ghost btn-sm" onclick="clearPlotterData()">Limpar Gráfico</button>
+              <button id="fullPlotterClearBtn" class="btn btn-ghost btn-sm" onclick="clearPlotterData()">Limpar Gráfico</button>
             </div>
           </div>
           <div class="card-body" style="height:calc(100vh - 250px); min-height:480px; position:relative;">
@@ -799,10 +840,11 @@
 <script>
   (function() {
     var p = (location.protocol === 'file:') ? './' : './';
-    document.write('<script src="' + p + 'cockpit.js?v=1.3.0"><\/script>');
-    document.write('<script src="' + p + 'app.js?v=1.3.0"><\/script>');
+    document.write('<script src="' + p + 'cockpit.js?v=2.0.0"><\/script>');
+    document.write('<script src="' + p + 'app.js?v=2.0.0"><\/script>');
   })();
 </script>
+<script type="module" src="cabin.js"></script>
 <noscript>
   <script src="cockpit.js?v=1.3.0"></script>
   <script src="app.js?v=1.3.0"></script>
